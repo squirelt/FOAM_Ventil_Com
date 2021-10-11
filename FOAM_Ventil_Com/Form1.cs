@@ -26,14 +26,18 @@ namespace FOAM_Ventil_Com
         double adc_value;
         double MAX_POS = 5;
         double MIN_POS = -5;
+        byte[] receiveBuffer;
+        float position;
+
 
 
 
         public Form1()
         {
             InitializeComponent();
-            digitalValue = new byte[3];
-            count = 3;
+            digitalValue = new byte[5];
+            receiveBuffer = new byte[5];
+            count = 5;
             offset = 0;
             prescaler = 1;
             clock = 80000000;
@@ -122,7 +126,7 @@ namespace FOAM_Ventil_Com
 
         private void serialPort1_DataReceived(object sender, SerialDataReceivedEventArgs e)
         {
-            serialPort1.Read(digitalValue, offset, count);
+            serialPort1.Read(receiveBuffer, offset, count);
 
 
             this.Invoke(new EventHandler(ShowData));
@@ -136,14 +140,17 @@ namespace FOAM_Ventil_Com
 
 
 
-            frequency = Math.Round(clock / (prescaler * ConcatData(digitalValue[2], digitalValue[1])), 3) / 1000;
-            txtActualValueFrequency.Text = frequency.ToString();
+            //frequency = Math.Round(clock / (prescaler * ConcatData(digitalValue[2], digitalValue[1])), 3) / 1000;
+            //txtActualValueFrequency.Text = frequency.ToString();
 
+            digitalValue[0] = receiveBuffer[0];
+            digitalValue[1] = receiveBuffer[1];
+            digitalValue[2] = receiveBuffer[2];
+            digitalValue[3] = receiveBuffer[3];
 
+            position = BitConverter.ToSingle(digitalValue, 0);
 
-
-
-
+            txtActualValueFrequency.Text = position.ToString();
 
         }
 
@@ -184,7 +191,14 @@ namespace FOAM_Ventil_Com
 
 
 
-                    byte[] sendData = BitConverter.GetBytes(set_position);
+                    byte[] valueInByte = BitConverter.GetBytes(set_position);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0xFF;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
 
                     //sendData[0] = c;
                     //sendData[1] = high;
