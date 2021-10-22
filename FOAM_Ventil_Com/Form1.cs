@@ -8,10 +8,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.IO;
+using System.Windows.Forms.DataVisualization.Charting;
 
 
 namespace FOAM_Ventil_Com
 {
+  
+
     public partial class Form1 : Form
     {
 
@@ -26,9 +30,19 @@ namespace FOAM_Ventil_Com
         double adc_value;
         double MAX_POS = 5;
         double MIN_POS = -5;
+        double MAX_STEP = 0.015;
+        double MIN_STEP = -0.015;
         byte[] receiveBuffer;
         float position;
+        float[] f_trajectory_buffer;
+        betriebsmodus mode;
 
+
+        public enum betriebsmodus
+        {
+            e_normal_mode,
+            e_trajectory_mode
+        }
 
 
 
@@ -37,10 +51,16 @@ namespace FOAM_Ventil_Com
             InitializeComponent();
             digitalValue = new byte[5];
             receiveBuffer = new byte[5];
+            f_trajectory_buffer = new float[128];
             count = 5;
-            offset = 0;
-            prescaler = 1;
-            clock = 80000000;
+            mode = betriebsmodus.e_normal_mode;
+            //rbNormalMode.Checked = true;
+
+
+           
+
+
+
 
         }
 
@@ -61,7 +81,7 @@ namespace FOAM_Ventil_Com
 
                 //serialPort1.DataReceived += serialPort1_DataReceived;
 
-                this.Invoke(new EventHandler(btnGetValue_Click));
+                //this.Invoke(new EventHandler(btnGetValue_Click));
             }
             catch (Exception error)
             {
@@ -139,10 +159,6 @@ namespace FOAM_Ventil_Com
         {
 
 
-
-            //frequency = Math.Round(clock / (prescaler * ConcatData(digitalValue[2], digitalValue[1])), 3) / 1000;
-            //txtActualValueFrequency.Text = frequency.ToString();
-
             digitalValue[0] = receiveBuffer[0];
             digitalValue[1] = receiveBuffer[1];
             digitalValue[2] = receiveBuffer[2];
@@ -150,7 +166,32 @@ namespace FOAM_Ventil_Com
 
             position = BitConverter.ToSingle(digitalValue, 0);
 
-            txtActualValueFrequency.Text = position.ToString();
+           
+            switch(receiveBuffer[4])
+            {
+                case 0:
+                    txtActualValuePosition.Text = position.ToString();
+                break;
+                case 1:
+                    txtActStepValue.Text = position.ToString();
+                break;
+                case 2:
+                    txtLogMessages.AppendText("Control started.\n");
+                    break;
+                case 3:
+                    txtActPos.Text = position.ToString();
+                break;
+                case 4:
+                    txtLogMessages.AppendText("Trajectory send successful.\n");
+                    break;
+                default:
+                    break;
+            }
+                
+        
+            
+
+            
 
         }
 
@@ -179,30 +220,14 @@ namespace FOAM_Ventil_Com
                     count = 5;
                     offset = 0;
 
-
-                    //UInt32 value = Convert.ToUInt32(clock / (prescaler * set_frequency));
-
-                    //UInt32 low_value = value & 0xFF;
-                    //UInt32 high_value = value >> 8;
-
-                    ////byte high = (byte)high_value;
-                    ////byte low = (byte)low_value;
-                    //byte c = (byte)129;
-
-
-
                     byte[] valueInByte = BitConverter.GetBytes(set_position);
                     byte[] sendData = new byte[5];
-                    sendData[4] = 0xFF;
+                    sendData[4] = 0x0;
                     sendData[3] = valueInByte[3];
                     sendData[2] = valueInByte[2];
                     sendData[1] = valueInByte[1];
                     sendData[0] = valueInByte[0];
 
-
-                    //sendData[0] = c;
-                    //sendData[1] = high;
-                    //sendData[2] = low;
 
                     serialPort1.Write(sendData, 0, sendData.Length);
                 }
@@ -265,5 +290,246 @@ namespace FOAM_Ventil_Com
 
         }
 
+        private void label7_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnSetStep_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                float set_step = Convert.ToSingle(txtStepSize.Text);
+
+
+                if ((set_step > MIN_POS) && (set_step < MAX_POS))
+                {
+                    serialPort1.ReceivedBytesThreshold = 5;
+                    count = 5;
+                    offset = 0;
+
+
+                    byte[] valueInByte = BitConverter.GetBytes(set_step);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x1;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                else
+                {
+                    MessageBox.Show("The selected value doesn't match the range", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+        }
+
+        private void btnStart_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                serialPort1.ReceivedBytesThreshold = 5;
+                count = 5;
+                offset = 0;
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x2;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+                      
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnGetActPos_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                serialPort1.ReceivedBytesThreshold = 5;
+                count = 5;
+                offset = 0;
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x3;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void openFileDialog1_FileOk(object sender, CancelEventArgs e)
+        {
+
+        }
+
+        private void btnDurchsuchen_Click(object sender, EventArgs e)
+        {
+            // Show the dialog and get result.
+            DialogResult result = openFileDialog1.ShowDialog();
+            if (result == DialogResult.OK) // Test result.
+            {
+                // display file name in txtFileName
+                txtFileName.Text = openFileDialog1.SafeFileName;
+                // Load values in buffer
+                using (var reader = new StreamReader(openFileDialog1.FileName))
+                {
+                    while (!reader.EndOfStream)
+                    {
+                        var line = reader.ReadLine();
+                        var values = line.Split(',');
+                        for (int i = 0; i<128; i++)
+                        {
+                            f_trajectory_buffer[i] = float.Parse(values[i]);
+                        }
+                        
+
+                    }
+                }
+
+                // visualize trajektorie
+                chart1.Series.Clear();
+                chart1.Titles.Add("Trajektorie");
+
+                Series series = chart1.Series.Add("Trajektorie");
+                series.IsValueShownAsLabel = false;
+                series.ChartType = SeriesChartType.Spline;
+                series.Points.DataBindY(f_trajectory_buffer);
+
+                //chart1.ChartAreas(0).axisX.title = "t";
+                //chart1.ChartAreas(0).axisX.title = "mm";
+
+
+            }
+            Console.WriteLine(result); // <-- For debugging use.
+        }
+
+        private void label16_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void radioButton2_CheckedChanged(object sender, EventArgs e)
+        {
+            mode = betriebsmodus.e_trajectory_mode;
+            try
+            {
+                serialPort1.ReceivedBytesThreshold = 5;
+                count = 5;
+                offset = 0;
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x5;                                  // control byte 5 corresponds to v_set_operation_mode on uC
+                sendData[3] = 0x0;                                  // byte not used
+                sendData[2] = 0x0;                                  // byte not used
+                sendData[1] = 0x0;                                  // byte not used
+                sendData[0] = 0x1;                                  // lowest data byte = 1 corresponds to trajectory mode on uC
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+        }
+
+        private void rbNormalMode_CheckedChanged(object sender, EventArgs e)
+        {
+            // change membervariable that indicates the mode
+            mode = betriebsmodus.e_normal_mode;
+            try
+            {
+                serialPort1.ReceivedBytesThreshold = 5;
+                count = 5;
+                offset = 0;
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x5;                                  // control byte 5 corresponds to v_set_operation_mode on uC
+                sendData[3] = 0x0;                                  // byte not used
+                sendData[2] = 0x0;                                  // byte not used
+                sendData[1] = 0x0;                                  // byte not used
+                sendData[0] = 0x0;                                  // lowest data byte = 0 corresponds to normal mode on uC
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSendTrajectory_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                for (int i = 0; i<128; i++)
+                {
+                    byte[] valueInByte = BitConverter.GetBytes(f_trajectory_buffer[i]);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x4;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnStartTrajectory_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                serialPort1.ReceivedBytesThreshold = 5;
+                count = 5;
+                offset = 0;
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x2;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
 }
