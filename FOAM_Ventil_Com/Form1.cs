@@ -36,6 +36,23 @@ namespace FOAM_Ventil_Com
         float position;
         float[] f_trajectory_buffer;
         betriebsmodus mode;
+        DataTable table;
+        Color ZHAW_Color; 
+
+        string[] str_outlist_names = new[]
+        {
+            "temp 0", // 0
+            "temp 1", // 1
+            "temp 2", // 2
+            "temp 3", // 3
+            "temp 4", // 4
+            "x_pm",   // 5
+            "x_abs_soll", // 6: desired absolut position of piston
+            "x_abs_ist",  // 7: actual absolute position of piston   
+        };
+
+        List<string> str_outlist = new List<string>();
+        
 
 
         public enum betriebsmodus
@@ -55,7 +72,21 @@ namespace FOAM_Ventil_Com
             count = 5;
             mode = betriebsmodus.e_normal_mode;
             //rbNormalMode.Checked = true;
+            table = new DataTable();
 
+            dataGridView1.RowsDefaultCellStyle.BackColor = Color.SteelBlue;
+            dataGridView1.AlternatingRowsDefaultCellStyle.BackColor =
+        Color.LightSteelBlue;
+
+            // define ZHAW Color
+            ZHAW_Color = new Color();
+            ZHAW_Color = Color.FromArgb(18, 102, 172);
+           
+
+            // set color of group boxes
+            //asdf.ForeColor = ZHAW_Color;
+
+            cmbVariableSelector.DataSource = str_outlist_names;
 
            
 
@@ -176,14 +207,40 @@ namespace FOAM_Ventil_Com
                     txtActStepValue.Text = position.ToString();
                 break;
                 case 2:
-                    txtLogMessages.AppendText("Control started.\n");
+                    txtLogMessages.AppendText("Control started.\r\n");
                     break;
                 case 3:
                     txtActPos.Text = position.ToString();
                 break;
                 case 4:
-                    txtLogMessages.AppendText("Trajectory send successful.\n");
+                    txtLogMessages.AppendText("Trajectory send successful.\r\n");
                     break;
+                case 5:
+                    if (receiveBuffer[0] == 1)
+                    {
+                        txtLogMessages.AppendText("Trajectory mode set.\r\n");
+                    }
+                    else
+                    {
+                        txtLogMessages.AppendText("Normal mode set.\r\n");
+                    }
+                    break;
+                case 6:
+                    if (receiveBuffer[1] == 1)
+                    {
+                        string output_string = str_outlist_names[receiveBuffer[0]] + " added to outlist.\r\n";
+                        txtLogMessages.AppendText(output_string);
+                    }
+                    else
+                    {
+                        string output_string = str_outlist_names[receiveBuffer[0]] + " removed from outlist.\r\n";
+                        txtLogMessages.AppendText(output_string);
+                    }
+                    break;
+                case 0xFF:
+                    MessageBox.Show("Transmit Error on uC", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    break;
+
                 default:
                     break;
             }
@@ -334,25 +391,32 @@ namespace FOAM_Ventil_Com
 
         private void btnStart_Click(object sender, EventArgs e)
         {
-            try
+            if (mode == betriebsmodus.e_trajectory_mode)
             {
-                serialPort1.ReceivedBytesThreshold = 5;
-                count = 5;
-                offset = 0;
-
-                byte[] sendData = new byte[5];
-                sendData[4] = 0x2;
-                sendData[3] = 0x0;
-                sendData[2] = 0x0;
-                sendData[1] = 0x0;
-                sendData[0] = 0x0;
-
-                serialPort1.Write(sendData, 0, sendData.Length);
-                      
+                MessageBox.Show("normal mode not selected, control can not be started.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch (Exception error)
+            else
             {
-                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                try
+                {
+                    serialPort1.ReceivedBytesThreshold = 5;
+                    count = 5;
+                    offset = 0;
+
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x2;
+                    sendData[3] = 0x0;
+                    sendData[2] = 0x0;
+                    sendData[1] = 0x0;
+                    sendData[0] = 0x0;
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+
+                }
+                catch (Exception error)
+                {
+                    MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
 
@@ -433,53 +497,103 @@ namespace FOAM_Ventil_Com
 
         private void radioButton2_CheckedChanged(object sender, EventArgs e)
         {
-            mode = betriebsmodus.e_trajectory_mode;
-            try
+            
+
+            RadioButton rb = sender as RadioButton;
+
+            if (rb != null && rb.Checked)
             {
-                serialPort1.ReceivedBytesThreshold = 5;
-                count = 5;
-                offset = 0;
+                // change membervariable that indicates the mode
+                mode = betriebsmodus.e_trajectory_mode;
 
-                byte[] sendData = new byte[5];
-                sendData[4] = 0x5;                                  // control byte 5 corresponds to v_set_operation_mode on uC
-                sendData[3] = 0x0;                                  // byte not used
-                sendData[2] = 0x0;                                  // byte not used
-                sendData[1] = 0x0;                                  // byte not used
-                sendData[0] = 0x1;                                  // lowest data byte = 1 corresponds to trajectory mode on uC
+                // enable all trajectory control elements
+                txtFileName.Enabled = true;
+                btnDurchsuchen.Enabled = true;
+                btnSendTrajectory.Enabled = true;
+                btnStartTrajectory.Enabled = true;
 
-                serialPort1.Write(sendData, 0, sendData.Length);
+                // disable all normal mode control elements
+                txtResult.Enabled = false;
+                btnSetPosition.Enabled = false;
+                txtActualValuePosition.Enabled = false;
+                txtStepSize.Enabled = false;
+                btnSetStep.Enabled = false;
+                txtActStepValue.Enabled = false;
+                btnStart.Enabled = false;
+                try
+                {
+                    serialPort1.ReceivedBytesThreshold = 5;
+                    count = 5;
+                    offset = 0;
 
-            }
-            catch (Exception error)
-            {
-                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x5;                                  // control byte 5 corresponds to v_set_operation_mode on uC
+                    sendData[3] = 0x0;                                  // byte not used
+                    sendData[2] = 0x0;                                  // byte not used
+                    sendData[1] = 0x0;                                  // byte not used
+                    sendData[0] = 0x1;                                  // lowest data byte = 1 corresponds to trajectory mode on uC
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+
+                }
+                catch (Exception error)
+                {
+                    MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+
             }
 
         }
 
         private void rbNormalMode_CheckedChanged(object sender, EventArgs e)
         {
-            // change membervariable that indicates the mode
-            mode = betriebsmodus.e_normal_mode;
-            try
+
+
+
+
+            RadioButton rb = sender as RadioButton;
+
+            if (rb != null && rb.Checked)
             {
-                serialPort1.ReceivedBytesThreshold = 5;
-                count = 5;
-                offset = 0;
+                // change membervariable that indicates the mode
+                mode = betriebsmodus.e_normal_mode;
 
-                byte[] sendData = new byte[5];
-                sendData[4] = 0x5;                                  // control byte 5 corresponds to v_set_operation_mode on uC
-                sendData[3] = 0x0;                                  // byte not used
-                sendData[2] = 0x0;                                  // byte not used
-                sendData[1] = 0x0;                                  // byte not used
-                sendData[0] = 0x0;                                  // lowest data byte = 0 corresponds to normal mode on uC
+                // enable all normal mode control elements
+                txtResult.Enabled = true;
+                btnSetPosition.Enabled = true;
+                txtActualValuePosition.Enabled = true;
+                txtStepSize.Enabled = true;
+                btnSetStep.Enabled = true;
+                txtActStepValue.Enabled = true;
+                btnStart.Enabled = true;
 
-                serialPort1.Write(sendData, 0, sendData.Length);
 
-            }
-            catch (Exception error)
-            {
-                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // disable all trajectory control elements
+                txtFileName.Enabled = false;
+                btnDurchsuchen.Enabled = false;
+                btnSendTrajectory.Enabled = false;
+                btnStartTrajectory.Enabled = false;
+
+                try
+                {
+                    serialPort1.ReceivedBytesThreshold = 5;
+                    count = 5;
+                    offset = 0;
+
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x5;                                  // control byte 5 corresponds to v_set_operation_mode on uC
+                    sendData[3] = 0x0;                                  // byte not used
+                    sendData[2] = 0x0;                                  // byte not used
+                    sendData[1] = 0x0;                                  // byte not used
+                    sendData[0] = 0x0;                                  // lowest data byte = 0 corresponds to normal mode on uC
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+
+                }
+                catch (Exception error)
+                {
+                    MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
 
@@ -510,7 +624,12 @@ namespace FOAM_Ventil_Com
 
         private void btnStartTrajectory_Click(object sender, EventArgs e)
         {
-            try
+            if (mode == betriebsmodus.e_normal_mode)
+            {
+                MessageBox.Show("trajectory mode not selected, control can not be started.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+                try
             {
                 serialPort1.ReceivedBytesThreshold = 5;
                 count = 5;
@@ -530,6 +649,112 @@ namespace FOAM_Ventil_Com
             {
                 MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void label17_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            // find out index of selected item
+
+            int index = cmbVariableSelector.SelectedIndex;
+
+            // check if this name is already in the outlist
+
+            
+            for (int i = 0; i < dataGridView1.RowCount; i++)
+            {
+                    
+                if (dataGridView1.Rows[i].Cells[0].Value.ToString().Equals(str_outlist_names[index]))
+                {
+                    MessageBox.Show("Variable already in outlist.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                    
+            }
+            
+
+            // add row to data table for the selected variable
+            //table.Rows.Add(str_outlist_names[index],0, false);
+
+            int rowId = dataGridView1.Rows.Add();
+            DataGridViewRow row = dataGridView1.Rows[rowId];
+
+            row.Cells[0].Value = str_outlist_names[index];
+            row.Cells[1].Value = 0.5;
+
+
+            // add selected variable to outlist here
+            str_outlist.Add(str_outlist_names[index]);
+
+            // add selected variable to outlist on uC
+            try
+            {
+                serialPort1.ReceivedBytesThreshold = 5;
+                count = 5;
+                offset = 0;
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x6;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x1;              // 1 inidcates that the variable is added to the outlist
+                sendData[0] = (byte)index;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+
+        }
+
+      
+
+        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            Console.WriteLine("THis did work!");
+        }
+
+        private void btnRemove_Click(object sender, EventArgs e)
+        {
+            int index_row = dataGridView1.CurrentCell.RowIndex;
+            int index_variable = Array.IndexOf(str_outlist_names, dataGridView1.Rows[index_row].Cells[0].Value.ToString());
+
+            dataGridView1.Rows.RemoveAt(index_row); 
+
+
+            // remove from outlist on uC
+            // add selected variable to outlist on uC
+            try
+            {
+                serialPort1.ReceivedBytesThreshold = 5;
+                count = 5;
+                offset = 0;
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x6;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;                         // 0 in the second byte indicates, that the variable is removed
+                sendData[0] = (byte)index_variable;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+
+
         }
     }
 }
