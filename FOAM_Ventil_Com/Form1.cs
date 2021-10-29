@@ -39,17 +39,7 @@ namespace FOAM_Ventil_Com
         DataTable table;
         Color ZHAW_Color; 
 
-        string[] str_outlist_names = new[]
-        {
-            "temp 0", // 0
-            "temp 1", // 1
-            "temp 2", // 2
-            "temp 3", // 3
-            "temp 4", // 4
-            "x_pm",   // 5
-            "x_abs_soll", // 6: desired absolut position of piston
-            "x_abs_ist",  // 7: actual absolute position of piston   
-        };
+        
 
         List<string> str_outlist = new List<string>();
         
@@ -61,15 +51,33 @@ namespace FOAM_Ventil_Com
             e_trajectory_mode
         }
 
+        string[] str_outlist_names = new[]
+            {
+                "temp 0", // 0
+                "temp 1", // 1
+                "temp 2", // 2
+                "temp 3", // 3
+                "temp 4", // 4
+                "x_pm",   // 5
+                "x_abs_soll", // 6: desired absolut position of piston
+                "x_abs_ist",  // 7: actual absolute position of piston   
+            };
+
+        float[] outlist_values = new float[8];      // array that corresponds to values for selcted variables in outlist. 
+        int[] outlist_selected = new int[8];        // array that corresponds to selected variables in outlist
+        int nr_of_selected_variables = 0;
+        
 
 
-        public Form1()
+
+
+    public Form1()
         {
             InitializeComponent();
             digitalValue = new byte[5];
-            receiveBuffer = new byte[5];
+            receiveBuffer = new byte[100];
             f_trajectory_buffer = new float[128];
-            count = 5;
+
             mode = betriebsmodus.e_normal_mode;
             //rbNormalMode.Checked = true;
             table = new DataTable();
@@ -88,8 +96,11 @@ namespace FOAM_Ventil_Com
 
             cmbVariableSelector.DataSource = str_outlist_names;
 
-           
 
+
+            serialPort1.ReceivedBytesThreshold = 25;
+            count = 100;
+            offset = 0;
 
 
 
@@ -108,7 +119,7 @@ namespace FOAM_Ventil_Com
                 serialPort1.Parity = (Parity)Enum.Parse(typeof(Parity), cmbParityBits.Text);
                 serialPort1.Open();
                 progressBar1.Value = 100;
-                serialPort1.ReceivedBytesThreshold = 3;
+
 
                 //serialPort1.DataReceived += serialPort1_DataReceived;
 
@@ -148,10 +159,6 @@ namespace FOAM_Ventil_Com
 
             try
             {
-                // fetch all the system status data from the mikrokontroller
-                serialPort1.ReceivedBytesThreshold = 3;
-                count = 3;
-                offset = 0;
 
                 // frequency
                 byte high = (byte)0;
@@ -179,6 +186,10 @@ namespace FOAM_Ventil_Com
         {
             serialPort1.Read(receiveBuffer, offset, count);
 
+
+            serialPort1.ReceivedBytesThreshold = 25;
+            count = 100;
+            offset = 0;
 
             this.Invoke(new EventHandler(ShowData));
 
@@ -237,11 +248,48 @@ namespace FOAM_Ventil_Com
                         txtLogMessages.AppendText(output_string);
                     }
                     break;
+                case 7:
+                    txtDummy.Text = position.ToString();
+                    int receive_buffer_index = 0;
+                    float value;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        if (outlist_selected[i] == 1)
+                        {
+                            digitalValue[0] = receiveBuffer[receive_buffer_index*5];
+                            digitalValue[1] = receiveBuffer[receive_buffer_index * 5+1];
+                            digitalValue[2] = receiveBuffer[receive_buffer_index * 5 + 2];
+                            digitalValue[3] = receiveBuffer[receive_buffer_index * 5 + 3];
+
+                            value = BitConverter.ToSingle(digitalValue, 0);
+                            outlist_values[i] = value;
+
+                            // write value to data grid view
+
+                            // find row in which the name is abundant
+
+                            foreach (DataGridViewRow row in dataGridView1.Rows)
+                            {
+                                // body of foreach loop
+                                if (row.Cells[0].Value.ToString().Equals(str_outlist_names[i])){
+                                    row.Cells[1].Value = value;
+                                }
+                            }
+
+                            receive_buffer_index += 1;
+
+
+                        }
+                        
+                    }
+                    break;
                 case 0xFF:
                     MessageBox.Show("Transmit Error on uC", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     break;
 
+
                 default:
+                    txtLogMessages.AppendText("Unknown.\r\n");
                     break;
             }
                 
@@ -273,9 +321,7 @@ namespace FOAM_Ventil_Com
 
                 if ((set_position > MIN_POS) && (set_position < MAX_POS))
                 {
-                    serialPort1.ReceivedBytesThreshold = 5;
-                    count = 5;
-                    offset = 0;
+                    
 
                     byte[] valueInByte = BitConverter.GetBytes(set_position);
                     byte[] sendData = new byte[5];
@@ -361,9 +407,6 @@ namespace FOAM_Ventil_Com
 
                 if ((set_step > MIN_POS) && (set_step < MAX_POS))
                 {
-                    serialPort1.ReceivedBytesThreshold = 5;
-                    count = 5;
-                    offset = 0;
 
 
                     byte[] valueInByte = BitConverter.GetBytes(set_step);
@@ -399,9 +442,6 @@ namespace FOAM_Ventil_Com
             {
                 try
                 {
-                    serialPort1.ReceivedBytesThreshold = 5;
-                    count = 5;
-                    offset = 0;
 
                     byte[] sendData = new byte[5];
                     sendData[4] = 0x2;
@@ -424,9 +464,7 @@ namespace FOAM_Ventil_Com
         {
             try
             {
-                serialPort1.ReceivedBytesThreshold = 5;
-                count = 5;
-                offset = 0;
+
 
                 byte[] sendData = new byte[5];
                 sendData[4] = 0x3;
@@ -522,9 +560,6 @@ namespace FOAM_Ventil_Com
                 btnStart.Enabled = false;
                 try
                 {
-                    serialPort1.ReceivedBytesThreshold = 5;
-                    count = 5;
-                    offset = 0;
 
                     byte[] sendData = new byte[5];
                     sendData[4] = 0x5;                                  // control byte 5 corresponds to v_set_operation_mode on uC
@@ -576,9 +611,7 @@ namespace FOAM_Ventil_Com
 
                 try
                 {
-                    serialPort1.ReceivedBytesThreshold = 5;
-                    count = 5;
-                    offset = 0;
+
 
                     byte[] sendData = new byte[5];
                     sendData[4] = 0x5;                                  // control byte 5 corresponds to v_set_operation_mode on uC
@@ -631,9 +664,7 @@ namespace FOAM_Ventil_Com
             else
                 try
             {
-                serialPort1.ReceivedBytesThreshold = 5;
-                count = 5;
-                offset = 0;
+
 
                 byte[] sendData = new byte[5];
                 sendData[4] = 0x2;
@@ -675,16 +706,21 @@ namespace FOAM_Ventil_Com
                 }
                     
             }
+
             
 
             // add row to data table for the selected variable
-            //table.Rows.Add(str_outlist_names[index],0, false);
+            //table.Rows.Add(str_outlist_names[index],0, false)
 
             int rowId = dataGridView1.Rows.Add();
             DataGridViewRow row = dataGridView1.Rows[rowId];
 
             row.Cells[0].Value = str_outlist_names[index];
             row.Cells[1].Value = 0.5;
+
+            // mark outlist variable as selected
+            outlist_selected[index] = 1;
+            nr_of_selected_variables += 1;
 
 
             // add selected variable to outlist here
@@ -693,9 +729,7 @@ namespace FOAM_Ventil_Com
             // add selected variable to outlist on uC
             try
             {
-                serialPort1.ReceivedBytesThreshold = 5;
-                count = 5;
-                offset = 0;
+
 
                 byte[] sendData = new byte[5];
                 sendData[4] = 0x6;
@@ -727,16 +761,18 @@ namespace FOAM_Ventil_Com
             int index_row = dataGridView1.CurrentCell.RowIndex;
             int index_variable = Array.IndexOf(str_outlist_names, dataGridView1.Rows[index_row].Cells[0].Value.ToString());
 
-            dataGridView1.Rows.RemoveAt(index_row); 
+            dataGridView1.Rows.RemoveAt(index_row);
+
+            // remove from selected list
+            outlist_selected[index_variable] = 0;
+            nr_of_selected_variables -= 1;
 
 
             // remove from outlist on uC
             // add selected variable to outlist on uC
             try
             {
-                serialPort1.ReceivedBytesThreshold = 5;
-                count = 5;
-                offset = 0;
+
 
                 byte[] sendData = new byte[5];
                 sendData[4] = 0x6;
@@ -754,6 +790,11 @@ namespace FOAM_Ventil_Com
             }
 
 
+
+        }
+
+        private void groupBox4_Enter(object sender, EventArgs e)
+        {
 
         }
     }
