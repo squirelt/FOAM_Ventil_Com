@@ -30,9 +30,9 @@ namespace FOAM_Ventil_Com
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea3 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend3 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series3 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.progressBar1 = new System.Windows.Forms.ProgressBar();
             this.btnRefresh = new System.Windows.Forms.Button();
@@ -93,6 +93,7 @@ namespace FOAM_Ventil_Com
             this.label18 = new System.Windows.Forms.Label();
             this.label17 = new System.Windows.Forms.Label();
             this.groupBox6 = new System.Windows.Forms.GroupBox();
+            this.txtDummy = new System.Windows.Forms.TextBox();
             this.btnRemove = new System.Windows.Forms.Button();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
             this.Column1 = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -100,7 +101,21 @@ namespace FOAM_Ventil_Com
             this.add_to_plot = new System.Windows.Forms.DataGridViewCheckBoxColumn();
             this.btnAdd = new System.Windows.Forms.Button();
             this.cmbVariableSelector = new System.Windows.Forms.ComboBox();
-            this.txtDummy = new System.Windows.Forms.TextBox();
+            this.groupBox7 = new System.Windows.Forms.GroupBox();
+            this.btnStartStepperManual = new System.Windows.Forms.Button();
+            this.label19 = new System.Windows.Forms.Label();
+            this.label20 = new System.Windows.Forms.Label();
+            this.txtActStepperVelocity = new System.Windows.Forms.TextBox();
+            this.btnSetVelocityStepper = new System.Windows.Forms.Button();
+            this.txtStepperVelocity = new System.Windows.Forms.TextBox();
+            this.label21 = new System.Windows.Forms.Label();
+            this.label22 = new System.Windows.Forms.Label();
+            this.label23 = new System.Windows.Forms.Label();
+            this.label24 = new System.Windows.Forms.Label();
+            this.txtActStepperPosition = new System.Windows.Forms.TextBox();
+            this.txtTargetStepperPosition = new System.Windows.Forms.TextBox();
+            this.label25 = new System.Windows.Forms.Label();
+            this.btnSetStepperTargetPos = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
             this.groupBox3.SuspendLayout();
             this.groupBox4.SuspendLayout();
@@ -110,6 +125,7 @@ namespace FOAM_Ventil_Com
             this.groupBox5.SuspendLayout();
             this.groupBox6.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
+            this.groupBox7.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupBox1
@@ -623,17 +639,17 @@ namespace FOAM_Ventil_Com
             // 
             // chart1
             // 
-            chartArea1.Name = "ChartArea1";
-            this.chart1.ChartAreas.Add(chartArea1);
-            legend1.Enabled = false;
-            legend1.Name = "Legend1";
-            this.chart1.Legends.Add(legend1);
+            chartArea3.Name = "ChartArea1";
+            this.chart1.ChartAreas.Add(chartArea3);
+            legend3.Enabled = false;
+            legend3.Name = "Legend1";
+            this.chart1.Legends.Add(legend3);
             this.chart1.Location = new System.Drawing.Point(18, 124);
             this.chart1.Name = "chart1";
-            series1.ChartArea = "ChartArea1";
-            series1.Legend = "Legend1";
-            series1.Name = "Series1";
-            this.chart1.Series.Add(series1);
+            series3.ChartArea = "ChartArea1";
+            series3.Legend = "Legend1";
+            series3.Name = "Series1";
+            this.chart1.Series.Add(series3);
             this.chart1.Size = new System.Drawing.Size(262, 152);
             this.chart1.TabIndex = 26;
             this.chart1.Text = "chart1";
@@ -781,6 +797,14 @@ namespace FOAM_Ventil_Com
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Variable Monitor";
             // 
+            // txtDummy
+            // 
+            this.txtDummy.Location = new System.Drawing.Point(24, 217);
+            this.txtDummy.Margin = new System.Windows.Forms.Padding(1);
+            this.txtDummy.Name = "txtDummy";
+            this.txtDummy.Size = new System.Drawing.Size(95, 20);
+            this.txtDummy.TabIndex = 29;
+            // 
             // btnRemove
             // 
             this.btnRemove.Location = new System.Drawing.Point(232, 35);
@@ -843,20 +867,172 @@ namespace FOAM_Ventil_Com
             this.cmbVariableSelector.Size = new System.Drawing.Size(151, 21);
             this.cmbVariableSelector.TabIndex = 38;
             // 
-            // txtDummy
+            // groupBox7
             // 
-            this.txtDummy.Location = new System.Drawing.Point(24, 217);
-            this.txtDummy.Margin = new System.Windows.Forms.Padding(1);
-            this.txtDummy.Name = "txtDummy";
-            this.txtDummy.Size = new System.Drawing.Size(95, 20);
-            this.txtDummy.TabIndex = 29;
+            this.groupBox7.Controls.Add(this.btnStartStepperManual);
+            this.groupBox7.Controls.Add(this.label19);
+            this.groupBox7.Controls.Add(this.label20);
+            this.groupBox7.Controls.Add(this.txtActStepperVelocity);
+            this.groupBox7.Controls.Add(this.btnSetVelocityStepper);
+            this.groupBox7.Controls.Add(this.txtStepperVelocity);
+            this.groupBox7.Controls.Add(this.label21);
+            this.groupBox7.Controls.Add(this.label22);
+            this.groupBox7.Controls.Add(this.label23);
+            this.groupBox7.Controls.Add(this.label24);
+            this.groupBox7.Controls.Add(this.txtActStepperPosition);
+            this.groupBox7.Controls.Add(this.txtTargetStepperPosition);
+            this.groupBox7.Controls.Add(this.label25);
+            this.groupBox7.Controls.Add(this.btnSetStepperTargetPos);
+            this.groupBox7.Location = new System.Drawing.Point(1060, 15);
+            this.groupBox7.Name = "groupBox7";
+            this.groupBox7.Size = new System.Drawing.Size(302, 214);
+            this.groupBox7.TabIndex = 30;
+            this.groupBox7.TabStop = false;
+            this.groupBox7.Text = "Stepper Manual Mode";
+            // 
+            // btnStartStepperManual
+            // 
+            this.btnStartStepperManual.Location = new System.Drawing.Point(240, 162);
+            this.btnStartStepperManual.Margin = new System.Windows.Forms.Padding(1);
+            this.btnStartStepperManual.Name = "btnStartStepperManual";
+            this.btnStartStepperManual.Size = new System.Drawing.Size(42, 21);
+            this.btnStartStepperManual.TabIndex = 28;
+            this.btnStartStepperManual.Text = "start";
+            this.btnStartStepperManual.UseVisualStyleBackColor = true;
+            this.btnStartStepperManual.Click += new System.EventHandler(this.btnStartStepperManual_Click);
+            // 
+            // label19
+            // 
+            this.label19.AutoSize = true;
+            this.label19.Location = new System.Drawing.Point(15, 104);
+            this.label19.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label19.Name = "label19";
+            this.label19.Size = new System.Drawing.Size(70, 13);
+            this.label19.TabIndex = 27;
+            this.label19.Text = "max 60 mm/s";
+            // 
+            // label20
+            // 
+            this.label20.AutoSize = true;
+            this.label20.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label20.Location = new System.Drawing.Point(6, 85);
+            this.label20.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label20.Name = "label20";
+            this.label20.Size = new System.Drawing.Size(52, 13);
+            this.label20.TabIndex = 26;
+            this.label20.Text = "Velocity";
+            // 
+            // txtActStepperVelocity
+            // 
+            this.txtActStepperVelocity.Location = new System.Drawing.Point(185, 123);
+            this.txtActStepperVelocity.Margin = new System.Windows.Forms.Padding(1);
+            this.txtActStepperVelocity.Name = "txtActStepperVelocity";
+            this.txtActStepperVelocity.Size = new System.Drawing.Size(95, 20);
+            this.txtActStepperVelocity.TabIndex = 25;
+            // 
+            // btnSetVelocityStepper
+            // 
+            this.btnSetVelocityStepper.Location = new System.Drawing.Point(121, 122);
+            this.btnSetVelocityStepper.Margin = new System.Windows.Forms.Padding(1);
+            this.btnSetVelocityStepper.Name = "btnSetVelocityStepper";
+            this.btnSetVelocityStepper.Size = new System.Drawing.Size(42, 21);
+            this.btnSetVelocityStepper.TabIndex = 24;
+            this.btnSetVelocityStepper.Text = "set";
+            this.btnSetVelocityStepper.UseVisualStyleBackColor = true;
+            this.btnSetVelocityStepper.Click += new System.EventHandler(this.btnSetVelocityStepper_Click);
+            // 
+            // txtStepperVelocity
+            // 
+            this.txtStepperVelocity.Location = new System.Drawing.Point(9, 122);
+            this.txtStepperVelocity.Margin = new System.Windows.Forms.Padding(1);
+            this.txtStepperVelocity.Name = "txtStepperVelocity";
+            this.txtStepperVelocity.Size = new System.Drawing.Size(95, 20);
+            this.txtStepperVelocity.TabIndex = 23;
+            // 
+            // label21
+            // 
+            this.label21.AutoSize = true;
+            this.label21.Location = new System.Drawing.Point(83, 2);
+            this.label21.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label21.Name = "label21";
+            this.label21.Size = new System.Drawing.Size(0, 13);
+            this.label21.TabIndex = 17;
+            // 
+            // label22
+            // 
+            this.label22.AutoSize = true;
+            this.label22.Location = new System.Drawing.Point(81, 2);
+            this.label22.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label22.Name = "label22";
+            this.label22.Size = new System.Drawing.Size(0, 13);
+            this.label22.TabIndex = 14;
+            // 
+            // label23
+            // 
+            this.label23.AutoSize = true;
+            this.label23.Location = new System.Drawing.Point(15, 37);
+            this.label23.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label23.Name = "label23";
+            this.label23.Size = new System.Drawing.Size(60, 13);
+            this.label23.TabIndex = 22;
+            this.label23.Text = "-5 bis 5 mm";
+            // 
+            // label24
+            // 
+            this.label24.AutoSize = true;
+            this.label24.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label24.Location = new System.Drawing.Point(6, 20);
+            this.label24.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label24.Name = "label24";
+            this.label24.Size = new System.Drawing.Size(141, 13);
+            this.label24.TabIndex = 3;
+            this.label24.Text = "Target Stepper Position";
+            this.label24.Click += new System.EventHandler(this.label24_Click);
+            // 
+            // txtActStepperPosition
+            // 
+            this.txtActStepperPosition.Location = new System.Drawing.Point(187, 57);
+            this.txtActStepperPosition.Margin = new System.Windows.Forms.Padding(1);
+            this.txtActStepperPosition.Name = "txtActStepperPosition";
+            this.txtActStepperPosition.Size = new System.Drawing.Size(95, 20);
+            this.txtActStepperPosition.TabIndex = 18;
+            // 
+            // txtTargetStepperPosition
+            // 
+            this.txtTargetStepperPosition.Location = new System.Drawing.Point(9, 57);
+            this.txtTargetStepperPosition.Margin = new System.Windows.Forms.Padding(1);
+            this.txtTargetStepperPosition.Name = "txtTargetStepperPosition";
+            this.txtTargetStepperPosition.Size = new System.Drawing.Size(95, 20);
+            this.txtTargetStepperPosition.TabIndex = 2;
+            // 
+            // label25
+            // 
+            this.label25.AutoSize = true;
+            this.label25.Location = new System.Drawing.Point(188, 24);
+            this.label25.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label25.Name = "label25";
+            this.label25.Size = new System.Drawing.Size(74, 13);
+            this.label25.TabIndex = 11;
+            this.label25.Text = "Aktueller Wert";
+            // 
+            // btnSetStepperTargetPos
+            // 
+            this.btnSetStepperTargetPos.Location = new System.Drawing.Point(121, 57);
+            this.btnSetStepperTargetPos.Margin = new System.Windows.Forms.Padding(1);
+            this.btnSetStepperTargetPos.Name = "btnSetStepperTargetPos";
+            this.btnSetStepperTargetPos.Size = new System.Drawing.Size(42, 21);
+            this.btnSetStepperTargetPos.TabIndex = 8;
+            this.btnSetStepperTargetPos.Text = "set";
+            this.btnSetStepperTargetPos.UseVisualStyleBackColor = true;
+            this.btnSetStepperTargetPos.Click += new System.EventHandler(this.btnSetStepperTargetPos_Click);
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveBorder;
-            this.ClientSize = new System.Drawing.Size(1055, 549);
+            this.ClientSize = new System.Drawing.Size(1403, 537);
+            this.Controls.Add(this.groupBox7);
             this.Controls.Add(this.groupBox6);
             this.Controls.Add(this.groupBox5);
             this.Controls.Add(this.groupBox2);
@@ -886,6 +1062,8 @@ namespace FOAM_Ventil_Com
             this.groupBox6.ResumeLayout(false);
             this.groupBox6.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
+            this.groupBox7.ResumeLayout(false);
+            this.groupBox7.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -961,6 +1139,21 @@ namespace FOAM_Ventil_Com
         private System.Windows.Forms.DataGridViewCheckBoxColumn add_to_plot;
         private System.Windows.Forms.Button btnRemove;
         private System.Windows.Forms.TextBox txtDummy;
+        private System.Windows.Forms.GroupBox groupBox7;
+        private System.Windows.Forms.Button btnStartStepperManual;
+        private System.Windows.Forms.Label label19;
+        private System.Windows.Forms.Label label20;
+        private System.Windows.Forms.TextBox txtActStepperVelocity;
+        private System.Windows.Forms.Button btnSetVelocityStepper;
+        private System.Windows.Forms.TextBox txtStepperVelocity;
+        private System.Windows.Forms.Label label21;
+        private System.Windows.Forms.Label label22;
+        private System.Windows.Forms.Label label23;
+        private System.Windows.Forms.Label label24;
+        private System.Windows.Forms.TextBox txtActStepperPosition;
+        private System.Windows.Forms.TextBox txtTargetStepperPosition;
+        private System.Windows.Forms.Label label25;
+        private System.Windows.Forms.Button btnSetStepperTargetPos;
     }
 }
 

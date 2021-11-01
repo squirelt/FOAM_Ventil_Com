@@ -32,6 +32,8 @@ namespace FOAM_Ventil_Com
         double MIN_POS = -5;
         double MAX_STEP = 0.015;
         double MIN_STEP = -0.015;
+        double MIN_STEPPER_SPEED = 0.5;
+        double MAX_STEPPER_SPEED = 60;
         byte[] receiveBuffer;
         float position;
         float[] f_trajectory_buffer;
@@ -249,39 +251,46 @@ namespace FOAM_Ventil_Com
                     }
                     break;
                 case 7:
-                    txtDummy.Text = position.ToString();
-                    int receive_buffer_index = 0;
-                    float value;
-                    for (int i = 0; i < 8; i++)
-                    {
-                        if (outlist_selected[i] == 1)
-                        {
-                            digitalValue[0] = receiveBuffer[receive_buffer_index*5];
-                            digitalValue[1] = receiveBuffer[receive_buffer_index * 5+1];
-                            digitalValue[2] = receiveBuffer[receive_buffer_index * 5 + 2];
-                            digitalValue[3] = receiveBuffer[receive_buffer_index * 5 + 3];
+                    txtActStepperPosition.Text = position.ToString();
+                    //txtDummy.Text = position.ToString();
+                    //int receive_buffer_index = 0;
+                    //float value;
+                    //for (int i = 0; i < 8; i++)
+                    //{
+                    //    if (outlist_selected[i] == 1)
+                    //    {
+                    //        digitalValue[0] = receiveBuffer[receive_buffer_index*5];
+                    //        digitalValue[1] = receiveBuffer[receive_buffer_index * 5+1];
+                    //        digitalValue[2] = receiveBuffer[receive_buffer_index * 5 + 2];
+                    //        digitalValue[3] = receiveBuffer[receive_buffer_index * 5 + 3];
 
-                            value = BitConverter.ToSingle(digitalValue, 0);
-                            outlist_values[i] = value;
+                    //        value = BitConverter.ToSingle(digitalValue, 0);
+                    //        outlist_values[i] = value;
 
-                            // write value to data grid view
+                    //        // write value to data grid view
 
-                            // find row in which the name is abundant
+                    //        // find row in which the name is abundant
 
-                            foreach (DataGridViewRow row in dataGridView1.Rows)
-                            {
-                                // body of foreach loop
-                                if (row.Cells[0].Value.ToString().Equals(str_outlist_names[i])){
-                                    row.Cells[1].Value = value;
-                                }
-                            }
+                    //        foreach (DataGridViewRow row in dataGridView1.Rows)
+                    //        {
+                    //            // body of foreach loop
+                    //            if (row.Cells[0].Value.ToString().Equals(str_outlist_names[i])){
+                    //                row.Cells[1].Value = value;
+                    //            }
+                    //        }
 
-                            receive_buffer_index += 1;
+                    //        receive_buffer_index += 1;
 
 
-                        }
-                        
-                    }
+                    //    }
+
+                    //}
+                    break;
+                case 8:
+                    txtActStepperVelocity.Text = position.ToString();
+                    break;
+                case 9:
+                    txtLogMessages.AppendText("Stepper manually started.\r\n");
                     break;
                 case 0xFF:
                     MessageBox.Show("Transmit Error on uC", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -294,9 +303,7 @@ namespace FOAM_Ventil_Com
             }
                 
         
-            
-
-            
+   
 
         }
 
@@ -796,6 +803,98 @@ namespace FOAM_Ventil_Com
         private void groupBox4_Enter(object sender, EventArgs e)
         {
 
+        }
+
+        private void label24_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnStartStepperManual_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x9;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSetStepperTargetPos_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                float set_position = Convert.ToSingle(txtTargetStepperPosition.Text);
+
+
+                if ((set_position > MIN_POS) && (set_position < MAX_POS))
+                {
+
+
+                    byte[] valueInByte = BitConverter.GetBytes(set_position);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x7;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                else
+                {
+                    MessageBox.Show("The selected value doesn't match the range", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSetVelocityStepper_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                float set_position = Convert.ToSingle(txtStepperVelocity.Text);
+
+
+                if ((set_position > MIN_STEPPER_SPEED) && (set_position < MAX_STEPPER_SPEED))
+                {
+
+
+                    byte[] valueInByte = BitConverter.GetBytes(set_position);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x8;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                else
+                {
+                    MessageBox.Show("The selected value doesn't match the range", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }
