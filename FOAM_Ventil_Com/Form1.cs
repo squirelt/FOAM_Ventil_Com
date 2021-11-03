@@ -21,29 +21,50 @@ namespace FOAM_Ventil_Com
 
         byte[] digitalValue;
         int count;
-        int offset;
+        int nr_of_receive_bytes;
+        int rxcount;
         int prescaler;
         double clock;
         double frequency;
         double duty;
         double analog_value;
         double adc_value;
-        double MAX_POS = 5;
-        double MIN_POS = -5;
+        double MAX_POS = 5.1;
+        double MIN_POS = 5.1;
         double MAX_STEP = 0.015;
         double MIN_STEP = -0.015;
         double MIN_STEPPER_SPEED = 0.5;
-        double MAX_STEPPER_SPEED = 60;
+        double MAX_STEPPER_SPEED = 16;
         byte[] receiveBuffer;
         float position;
         float[] f_trajectory_buffer;
         betriebsmodus mode;
         DataTable table;
-        Color ZHAW_Color; 
+        Color ZHAW_Color;
+        string[] error_codes = new string[20]{
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Manual Mode not supported",
+            "Manual Mode not supported",
+            "Manual Mode not supported",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC",
+            "Transmit Error on uC" };
 
-        
 
-        List<string> str_outlist = new List<string>();
+    List<string> str_outlist = new List<string>();
         
 
 
@@ -76,8 +97,10 @@ namespace FOAM_Ventil_Com
     public Form1()
         {
             InitializeComponent();
+            nr_of_receive_bytes = 8*5;
+            rxcount = 0;
             digitalValue = new byte[5];
-            receiveBuffer = new byte[100];
+            receiveBuffer = new byte[nr_of_receive_bytes];
             f_trajectory_buffer = new float[128];
 
             mode = betriebsmodus.e_normal_mode;
@@ -100,9 +123,7 @@ namespace FOAM_Ventil_Com
 
 
 
-            serialPort1.ReceivedBytesThreshold = 25;
-            count = 100;
-            offset = 0;
+            
 
 
 
@@ -186,12 +207,14 @@ namespace FOAM_Ventil_Com
 
         private void serialPort1_DataReceived(object sender, SerialDataReceivedEventArgs e)
         {
-            serialPort1.Read(receiveBuffer, offset, count);
 
 
-            serialPort1.ReceivedBytesThreshold = 25;
-            count = 100;
-            offset = 0;
+
+            rxcount+=serialPort1.Read(receiveBuffer, rxcount, nr_of_receive_bytes-rxcount);
+
+            if (rxcount < nr_of_receive_bytes) return;
+            rxcount = 0;
+
 
             this.Invoke(new EventHandler(ShowData));
 
@@ -251,40 +274,41 @@ namespace FOAM_Ventil_Com
                     }
                     break;
                 case 7:
-                    txtActStepperPosition.Text = position.ToString();
-                    //txtDummy.Text = position.ToString();
-                    //int receive_buffer_index = 0;
-                    //float value;
-                    //for (int i = 0; i < 8; i++)
-                    //{
-                    //    if (outlist_selected[i] == 1)
-                    //    {
-                    //        digitalValue[0] = receiveBuffer[receive_buffer_index*5];
-                    //        digitalValue[1] = receiveBuffer[receive_buffer_index * 5+1];
-                    //        digitalValue[2] = receiveBuffer[receive_buffer_index * 5 + 2];
-                    //        digitalValue[3] = receiveBuffer[receive_buffer_index * 5 + 3];
+                    //txtActStepperPosition.Text = position.ToString();
+                    txtDummy.Text = position.ToString();
+                    int receive_buffer_index = 0;
+                    float value;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        if (outlist_selected[i] == 1)
+                        {
+                            digitalValue[0] = receiveBuffer[receive_buffer_index * 5];
+                            digitalValue[1] = receiveBuffer[receive_buffer_index * 5 + 1];
+                            digitalValue[2] = receiveBuffer[receive_buffer_index * 5 + 2];
+                            digitalValue[3] = receiveBuffer[receive_buffer_index * 5 + 3];
 
-                    //        value = BitConverter.ToSingle(digitalValue, 0);
-                    //        outlist_values[i] = value;
+                            value = BitConverter.ToSingle(digitalValue, 0);
+                            outlist_values[i] = value;
 
-                    //        // write value to data grid view
+                            // write value to data grid view
 
-                    //        // find row in which the name is abundant
+                            // find row in which the name is abundant
 
-                    //        foreach (DataGridViewRow row in dataGridView1.Rows)
-                    //        {
-                    //            // body of foreach loop
-                    //            if (row.Cells[0].Value.ToString().Equals(str_outlist_names[i])){
-                    //                row.Cells[1].Value = value;
-                    //            }
-                    //        }
+                            foreach (DataGridViewRow row in dataGridView1.Rows)
+                            {
+                                // body of foreach loop
+                                if (row.Cells[0].Value.ToString().Equals(str_outlist_names[i]))
+                                {
+                                    row.Cells[1].Value = value;
+                                }
+                            }
 
-                    //        receive_buffer_index += 1;
+                            receive_buffer_index += 1;
 
 
-                    //    }
+                        }
 
-                    //}
+                    }
                     break;
                 case 8:
                     txtActStepperVelocity.Text = position.ToString();
@@ -293,7 +317,8 @@ namespace FOAM_Ventil_Com
                     txtLogMessages.AppendText("Stepper manually started.\r\n");
                     break;
                 case 0xFF:
-                    MessageBox.Show("Transmit Error on uC", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    int index = (int)receiveBuffer[0];
+                    MessageBox.Show(error_codes[index], "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     break;
 
 
