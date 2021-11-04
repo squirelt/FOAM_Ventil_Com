@@ -30,7 +30,7 @@ namespace FOAM_Ventil_Com
         double analog_value;
         double adc_value;
         double MAX_POS = 5.1;
-        double MIN_POS = 5.1;
+        double MIN_POS = -5.1;
         double MAX_STEP = 0.015;
         double MIN_STEP = -0.015;
         double MIN_STEPPER_SPEED = 0.5;
@@ -89,12 +89,37 @@ namespace FOAM_Ventil_Com
         float[] outlist_values = new float[8];      // array that corresponds to values for selcted variables in outlist. 
         int[] outlist_selected = new int[8];        // array that corresponds to selected variables in outlist
         int nr_of_selected_variables = 0;
-        
+
+        string[] str_dac1_names = new[]
+        {
+            "x_abs_soll",
+            "x_abs_ist",
+            "strom u", 
+            "strom v",
+            "strom w",
+            "x_stepper",
+        };
+
+        string[] str_dac2_names = new[]
+{
+            "x_abs_soll",
+            "x_abs_ist",
+            "strom u",
+            "strom v",
+            "strom w",
+            "x_stepper",
+        };
+
+		//&u16_x_abs_soll, 	// position piston ist
+		//&u16_x_abs_ist, 	// strom u
+		//& u16_current_u, 	// strom v
+		//&u16_current_v, 	// strom w
+		//&u16_current_w, 	// position soll x_abs_soll
+		//&u16_pos_stepper, 	// position stepper
 
 
 
-
-    public Form1()
+        public Form1()
         {
             InitializeComponent();
             nr_of_receive_bytes = 8*5;
@@ -120,6 +145,10 @@ namespace FOAM_Ventil_Com
             //asdf.ForeColor = ZHAW_Color;
 
             cmbVariableSelector.DataSource = str_outlist_names;
+
+            cmbDAC1.DataSource = str_dac1_names;
+            cmbDAC2.DataSource = str_dac2_names;
+
 
 
 
@@ -275,7 +304,7 @@ namespace FOAM_Ventil_Com
                     break;
                 case 7:
                     //txtActStepperPosition.Text = position.ToString();
-                    txtDummy.Text = position.ToString();
+
                     int receive_buffer_index = 0;
                     float value;
                     for (int i = 0; i < 8; i++)
@@ -315,6 +344,19 @@ namespace FOAM_Ventil_Com
                     break;
                 case 9:
                     txtLogMessages.AppendText("Stepper manually started.\r\n");
+                    break;
+                case 10:
+                    if (receiveBuffer[3] == 1)
+                    {
+                        txtLogMessages.AppendText("DAC1 variable set.\r\n");
+                        txtDAC1Value.Text = str_dac1_names[receiveBuffer[0]];
+                    }
+                    else if(receiveBuffer[3]==2)
+                    {
+                        txtLogMessages.AppendText("DAC2 variable set.\r\n");
+                        txtDAC2Value.Text = str_dac2_names[receiveBuffer[0]];
+                    }
+
                     break;
                 case 0xFF:
                     int index = (int)receiveBuffer[0];
@@ -921,5 +963,73 @@ namespace FOAM_Ventil_Com
                 MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        private void label26_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void cmbDAC1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnSetDAC1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+
+
+                int index = cmbDAC1.SelectedIndex;
+
+
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0xA;
+                sendData[3] = 0x1;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = (byte)index;
+
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+               
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSetDAC2_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+
+
+                int index = cmbDAC2.SelectedIndex;
+
+
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0xA;
+                sendData[3] = 0x2;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = (byte)index;
+
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+
     }
 }

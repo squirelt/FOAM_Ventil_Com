@@ -30,9 +30,9 @@ namespace FOAM_Ventil_Com
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea3 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend3 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series3 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.progressBar1 = new System.Windows.Forms.ProgressBar();
             this.btnRefresh = new System.Windows.Forms.Button();
@@ -86,14 +86,18 @@ namespace FOAM_Ventil_Com
             this.txtLogMessages = new System.Windows.Forms.TextBox();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
+            this.txtDAC2Value = new System.Windows.Forms.TextBox();
+            this.txtDAC1Value = new System.Windows.Forms.TextBox();
+            this.label26 = new System.Windows.Forms.Label();
             this.btnSetDAC2 = new System.Windows.Forms.Button();
             this.btnSetDAC1 = new System.Windows.Forms.Button();
-            this.cmbDAC2 = new System.Windows.Forms.ComboBox();
             this.cmbDAC1 = new System.Windows.Forms.ComboBox();
             this.label18 = new System.Windows.Forms.Label();
             this.label17 = new System.Windows.Forms.Label();
             this.groupBox6 = new System.Windows.Forms.GroupBox();
-            this.txtDummy = new System.Windows.Forms.TextBox();
+            this.label27 = new System.Windows.Forms.Label();
+            this.stopLog = new System.Windows.Forms.Button();
+            this.btnStartLog = new System.Windows.Forms.Button();
             this.btnRemove = new System.Windows.Forms.Button();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
             this.Column1 = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -116,6 +120,7 @@ namespace FOAM_Ventil_Com
             this.txtTargetStepperPosition = new System.Windows.Forms.TextBox();
             this.label25 = new System.Windows.Forms.Label();
             this.btnSetStepperTargetPos = new System.Windows.Forms.Button();
+            this.cmbDAC2 = new System.Windows.Forms.ComboBox();
             this.groupBox1.SuspendLayout();
             this.groupBox3.SuspendLayout();
             this.groupBox4.SuspendLayout();
@@ -639,17 +644,17 @@ namespace FOAM_Ventil_Com
             // 
             // chart1
             // 
-            chartArea3.Name = "ChartArea1";
-            this.chart1.ChartAreas.Add(chartArea3);
-            legend3.Enabled = false;
-            legend3.Name = "Legend1";
-            this.chart1.Legends.Add(legend3);
+            chartArea1.Name = "ChartArea1";
+            this.chart1.ChartAreas.Add(chartArea1);
+            legend1.Enabled = false;
+            legend1.Name = "Legend1";
+            this.chart1.Legends.Add(legend1);
             this.chart1.Location = new System.Drawing.Point(18, 124);
             this.chart1.Name = "chart1";
-            series3.ChartArea = "ChartArea1";
-            series3.Legend = "Legend1";
-            series3.Name = "Series1";
-            this.chart1.Series.Add(series3);
+            series1.ChartArea = "ChartArea1";
+            series1.Legend = "Legend1";
+            series1.Name = "Series1";
+            this.chart1.Series.Add(series1);
             this.chart1.Size = new System.Drawing.Size(262, 152);
             this.chart1.TabIndex = 26;
             this.chart1.Text = "chart1";
@@ -696,69 +701,94 @@ namespace FOAM_Ventil_Com
             this.txtLogMessages.Margin = new System.Windows.Forms.Padding(1);
             this.txtLogMessages.Multiline = true;
             this.txtLogMessages.Name = "txtLogMessages";
-            this.txtLogMessages.Size = new System.Drawing.Size(224, 193);
+            this.txtLogMessages.Size = new System.Drawing.Size(313, 263);
             this.txtLogMessages.TabIndex = 26;
             // 
             // groupBox2
             // 
             this.groupBox2.Controls.Add(this.txtLogMessages);
-            this.groupBox2.Location = new System.Drawing.Point(798, 11);
+            this.groupBox2.Location = new System.Drawing.Point(1041, 249);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(232, 212);
+            this.groupBox2.Size = new System.Drawing.Size(321, 282);
             this.groupBox2.TabIndex = 27;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Messages";
             // 
             // groupBox5
             // 
+            this.groupBox5.Controls.Add(this.cmbDAC2);
+            this.groupBox5.Controls.Add(this.txtDAC2Value);
+            this.groupBox5.Controls.Add(this.txtDAC1Value);
+            this.groupBox5.Controls.Add(this.label26);
             this.groupBox5.Controls.Add(this.btnSetDAC2);
             this.groupBox5.Controls.Add(this.btnSetDAC1);
-            this.groupBox5.Controls.Add(this.cmbDAC2);
             this.groupBox5.Controls.Add(this.cmbDAC1);
             this.groupBox5.Controls.Add(this.label18);
             this.groupBox5.Controls.Add(this.label17);
             this.groupBox5.Location = new System.Drawing.Point(553, 13);
             this.groupBox5.Name = "groupBox5";
-            this.groupBox5.Size = new System.Drawing.Size(227, 117);
+            this.groupBox5.Size = new System.Drawing.Size(471, 117);
             this.groupBox5.TabIndex = 28;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "DAC control";
             // 
+            // txtDAC2Value
+            // 
+            this.txtDAC2Value.Location = new System.Drawing.Point(261, 82);
+            this.txtDAC2Value.Margin = new System.Windows.Forms.Padding(1);
+            this.txtDAC2Value.Name = "txtDAC2Value";
+            this.txtDAC2Value.Size = new System.Drawing.Size(95, 20);
+            this.txtDAC2Value.TabIndex = 29;
+            // 
+            // txtDAC1Value
+            // 
+            this.txtDAC1Value.Location = new System.Drawing.Point(261, 36);
+            this.txtDAC1Value.Margin = new System.Windows.Forms.Padding(1);
+            this.txtDAC1Value.Name = "txtDAC1Value";
+            this.txtDAC1Value.Size = new System.Drawing.Size(95, 20);
+            this.txtDAC1Value.TabIndex = 29;
+            // 
+            // label26
+            // 
+            this.label26.AutoSize = true;
+            this.label26.Location = new System.Drawing.Point(270, 17);
+            this.label26.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label26.Name = "label26";
+            this.label26.Size = new System.Drawing.Size(86, 13);
+            this.label26.TabIndex = 38;
+            this.label26.Text = "Aktuelle Variable";
+            this.label26.Click += new System.EventHandler(this.label26_Click);
+            // 
             // btnSetDAC2
             // 
-            this.btnSetDAC2.Location = new System.Drawing.Point(129, 84);
+            this.btnSetDAC2.Location = new System.Drawing.Point(175, 82);
             this.btnSetDAC2.Margin = new System.Windows.Forms.Padding(1);
             this.btnSetDAC2.Name = "btnSetDAC2";
             this.btnSetDAC2.Size = new System.Drawing.Size(42, 21);
             this.btnSetDAC2.TabIndex = 37;
             this.btnSetDAC2.Text = "set";
             this.btnSetDAC2.UseVisualStyleBackColor = true;
+            this.btnSetDAC2.Click += new System.EventHandler(this.btnSetDAC2_Click);
             // 
             // btnSetDAC1
             // 
-            this.btnSetDAC1.Location = new System.Drawing.Point(129, 33);
+            this.btnSetDAC1.Location = new System.Drawing.Point(175, 32);
             this.btnSetDAC1.Margin = new System.Windows.Forms.Padding(1);
             this.btnSetDAC1.Name = "btnSetDAC1";
             this.btnSetDAC1.Size = new System.Drawing.Size(42, 21);
             this.btnSetDAC1.TabIndex = 36;
             this.btnSetDAC1.Text = "set";
             this.btnSetDAC1.UseVisualStyleBackColor = true;
-            // 
-            // cmbDAC2
-            // 
-            this.cmbDAC2.FormattingEnabled = true;
-            this.cmbDAC2.Location = new System.Drawing.Point(7, 85);
-            this.cmbDAC2.Name = "cmbDAC2";
-            this.cmbDAC2.Size = new System.Drawing.Size(99, 21);
-            this.cmbDAC2.TabIndex = 35;
+            this.btnSetDAC1.Click += new System.EventHandler(this.btnSetDAC1_Click);
             // 
             // cmbDAC1
             // 
             this.cmbDAC1.FormattingEnabled = true;
             this.cmbDAC1.Location = new System.Drawing.Point(7, 33);
             this.cmbDAC1.Name = "cmbDAC1";
-            this.cmbDAC1.Size = new System.Drawing.Size(99, 21);
+            this.cmbDAC1.Size = new System.Drawing.Size(151, 21);
             this.cmbDAC1.TabIndex = 34;
+            this.cmbDAC1.SelectedIndexChanged += new System.EventHandler(this.cmbDAC1_SelectedIndexChanged);
             // 
             // label18
             // 
@@ -785,29 +815,54 @@ namespace FOAM_Ventil_Com
             // 
             // groupBox6
             // 
-            this.groupBox6.Controls.Add(this.txtDummy);
+            this.groupBox6.Controls.Add(this.label27);
+            this.groupBox6.Controls.Add(this.stopLog);
+            this.groupBox6.Controls.Add(this.btnStartLog);
             this.groupBox6.Controls.Add(this.btnRemove);
             this.groupBox6.Controls.Add(this.dataGridView1);
             this.groupBox6.Controls.Add(this.btnAdd);
             this.groupBox6.Controls.Add(this.cmbVariableSelector);
-            this.groupBox6.Location = new System.Drawing.Point(553, 249);
+            this.groupBox6.Location = new System.Drawing.Point(553, 148);
             this.groupBox6.Name = "groupBox6";
-            this.groupBox6.Size = new System.Drawing.Size(473, 282);
+            this.groupBox6.Size = new System.Drawing.Size(471, 379);
             this.groupBox6.TabIndex = 29;
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Variable Monitor";
             // 
-            // txtDummy
+            // label27
             // 
-            this.txtDummy.Location = new System.Drawing.Point(24, 217);
-            this.txtDummy.Margin = new System.Windows.Forms.Padding(1);
-            this.txtDummy.Name = "txtDummy";
-            this.txtDummy.Size = new System.Drawing.Size(95, 20);
-            this.txtDummy.TabIndex = 29;
+            this.label27.AutoSize = true;
+            this.label27.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label27.Location = new System.Drawing.Point(328, 40);
+            this.label27.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label27.Name = "label27";
+            this.label27.Size = new System.Drawing.Size(28, 13);
+            this.label27.TabIndex = 32;
+            this.label27.Text = "Log";
+            // 
+            // stopLog
+            // 
+            this.stopLog.Location = new System.Drawing.Point(411, 36);
+            this.stopLog.Margin = new System.Windows.Forms.Padding(1);
+            this.stopLog.Name = "stopLog";
+            this.stopLog.Size = new System.Drawing.Size(42, 21);
+            this.stopLog.TabIndex = 42;
+            this.stopLog.Text = "stop";
+            this.stopLog.UseVisualStyleBackColor = true;
+            // 
+            // btnStartLog
+            // 
+            this.btnStartLog.Location = new System.Drawing.Point(367, 36);
+            this.btnStartLog.Margin = new System.Windows.Forms.Padding(1);
+            this.btnStartLog.Name = "btnStartLog";
+            this.btnStartLog.Size = new System.Drawing.Size(42, 21);
+            this.btnStartLog.TabIndex = 41;
+            this.btnStartLog.Text = "start ";
+            this.btnStartLog.UseVisualStyleBackColor = true;
             // 
             // btnRemove
             // 
-            this.btnRemove.Location = new System.Drawing.Point(232, 35);
+            this.btnRemove.Location = new System.Drawing.Point(232, 34);
             this.btnRemove.Margin = new System.Windows.Forms.Padding(1);
             this.btnRemove.Name = "btnRemove";
             this.btnRemove.Size = new System.Drawing.Size(68, 21);
@@ -827,7 +882,7 @@ namespace FOAM_Ventil_Com
             this.dataGridView1.GridColor = System.Drawing.SystemColors.ActiveBorder;
             this.dataGridView1.Location = new System.Drawing.Point(7, 67);
             this.dataGridView1.Name = "dataGridView1";
-            this.dataGridView1.Size = new System.Drawing.Size(446, 130);
+            this.dataGridView1.Size = new System.Drawing.Size(446, 152);
             this.dataGridView1.TabIndex = 39;
             this.dataGridView1.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellContentClick);
             // 
@@ -850,7 +905,7 @@ namespace FOAM_Ventil_Com
             // 
             // btnAdd
             // 
-            this.btnAdd.Location = new System.Drawing.Point(179, 35);
+            this.btnAdd.Location = new System.Drawing.Point(175, 34);
             this.btnAdd.Margin = new System.Windows.Forms.Padding(1);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new System.Drawing.Size(42, 21);
@@ -883,7 +938,7 @@ namespace FOAM_Ventil_Com
             this.groupBox7.Controls.Add(this.txtTargetStepperPosition);
             this.groupBox7.Controls.Add(this.label25);
             this.groupBox7.Controls.Add(this.btnSetStepperTargetPos);
-            this.groupBox7.Location = new System.Drawing.Point(1060, 15);
+            this.groupBox7.Location = new System.Drawing.Point(1041, 13);
             this.groupBox7.Name = "groupBox7";
             this.groupBox7.Size = new System.Drawing.Size(302, 214);
             this.groupBox7.TabIndex = 30;
@@ -1026,6 +1081,14 @@ namespace FOAM_Ventil_Com
             this.btnSetStepperTargetPos.UseVisualStyleBackColor = true;
             this.btnSetStepperTargetPos.Click += new System.EventHandler(this.btnSetStepperTargetPos_Click);
             // 
+            // cmbDAC2
+            // 
+            this.cmbDAC2.FormattingEnabled = true;
+            this.cmbDAC2.Location = new System.Drawing.Point(7, 83);
+            this.cmbDAC2.Name = "cmbDAC2";
+            this.cmbDAC2.Size = new System.Drawing.Size(153, 21);
+            this.cmbDAC2.TabIndex = 39;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1127,7 +1190,6 @@ namespace FOAM_Ventil_Com
         private System.Windows.Forms.Label label17;
         private System.Windows.Forms.Button btnSetDAC2;
         private System.Windows.Forms.Button btnSetDAC1;
-        private System.Windows.Forms.ComboBox cmbDAC2;
         private System.Windows.Forms.ComboBox cmbDAC1;
         private System.Windows.Forms.Label label18;
         private System.Windows.Forms.GroupBox groupBox6;
@@ -1138,7 +1200,6 @@ namespace FOAM_Ventil_Com
         private System.Windows.Forms.DataGridViewTextBoxColumn Column2;
         private System.Windows.Forms.DataGridViewCheckBoxColumn add_to_plot;
         private System.Windows.Forms.Button btnRemove;
-        private System.Windows.Forms.TextBox txtDummy;
         private System.Windows.Forms.GroupBox groupBox7;
         private System.Windows.Forms.Button btnStartStepperManual;
         private System.Windows.Forms.Label label19;
@@ -1154,6 +1215,13 @@ namespace FOAM_Ventil_Com
         private System.Windows.Forms.TextBox txtTargetStepperPosition;
         private System.Windows.Forms.Label label25;
         private System.Windows.Forms.Button btnSetStepperTargetPos;
+        private System.Windows.Forms.TextBox txtDAC2Value;
+        private System.Windows.Forms.TextBox txtDAC1Value;
+        private System.Windows.Forms.Label label26;
+        private System.Windows.Forms.Label label27;
+        private System.Windows.Forms.Button stopLog;
+        private System.Windows.Forms.Button btnStartLog;
+        private System.Windows.Forms.ComboBox cmbDAC2;
     }
 }
 
