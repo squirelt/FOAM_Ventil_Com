@@ -86,6 +86,7 @@ namespace FOAM_Ventil_Com
             this.txtLogMessages = new System.Windows.Forms.TextBox();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
+            this.cmbDAC2 = new System.Windows.Forms.ComboBox();
             this.txtDAC2Value = new System.Windows.Forms.TextBox();
             this.txtDAC1Value = new System.Windows.Forms.TextBox();
             this.label26 = new System.Windows.Forms.Label();
@@ -120,7 +121,6 @@ namespace FOAM_Ventil_Com
             this.txtTargetStepperPosition = new System.Windows.Forms.TextBox();
             this.label25 = new System.Windows.Forms.Label();
             this.btnSetStepperTargetPos = new System.Windows.Forms.Button();
-            this.cmbDAC2 = new System.Windows.Forms.ComboBox();
             this.groupBox1.SuspendLayout();
             this.groupBox3.SuspendLayout();
             this.groupBox4.SuspendLayout();
@@ -732,6 +732,14 @@ namespace FOAM_Ventil_Com
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "DAC control";
             // 
+            // cmbDAC2
+            // 
+            this.cmbDAC2.FormattingEnabled = true;
+            this.cmbDAC2.Location = new System.Drawing.Point(7, 83);
+            this.cmbDAC2.Name = "cmbDAC2";
+            this.cmbDAC2.Size = new System.Drawing.Size(153, 21);
+            this.cmbDAC2.TabIndex = 39;
+            // 
             // txtDAC2Value
             // 
             this.txtDAC2Value.Location = new System.Drawing.Point(261, 82);
@@ -849,6 +857,7 @@ namespace FOAM_Ventil_Com
             this.stopLog.TabIndex = 42;
             this.stopLog.Text = "stop";
             this.stopLog.UseVisualStyleBackColor = true;
+            this.stopLog.Click += new System.EventHandler(this.stopLog_Click);
             // 
             // btnStartLog
             // 
@@ -859,6 +868,7 @@ namespace FOAM_Ventil_Com
             this.btnStartLog.TabIndex = 41;
             this.btnStartLog.Text = "start ";
             this.btnStartLog.UseVisualStyleBackColor = true;
+            this.btnStartLog.Click += new System.EventHandler(this.btnStartLog_Click);
             // 
             // btnRemove
             // 
@@ -1080,14 +1090,6 @@ namespace FOAM_Ventil_Com
             this.btnSetStepperTargetPos.Text = "set";
             this.btnSetStepperTargetPos.UseVisualStyleBackColor = true;
             this.btnSetStepperTargetPos.Click += new System.EventHandler(this.btnSetStepperTargetPos_Click);
-            // 
-            // cmbDAC2
-            // 
-            this.cmbDAC2.FormattingEnabled = true;
-            this.cmbDAC2.Location = new System.Drawing.Point(7, 83);
-            this.cmbDAC2.Name = "cmbDAC2";
-            this.cmbDAC2.Size = new System.Drawing.Size(153, 21);
-            this.cmbDAC2.TabIndex = 39;
             // 
             // Form1
             // 

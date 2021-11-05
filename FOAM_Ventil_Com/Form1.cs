@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
 using System.Windows.Forms.DataVisualization.Charting;
+using System.Diagnostics;
 
 
 namespace FOAM_Ventil_Com
@@ -41,6 +42,13 @@ namespace FOAM_Ventil_Com
         betriebsmodus mode;
         DataTable table;
         Color ZHAW_Color;
+        string path_log_files_dir;
+        StreamWriter sw;
+        string file_name;
+        Stopwatch stopwatch;
+
+
+
         string[] error_codes = new string[20]{
             "Transmit Error on uC",
             "Transmit Error on uC",
@@ -64,8 +72,8 @@ namespace FOAM_Ventil_Com
             "Transmit Error on uC" };
 
 
-    List<string> str_outlist = new List<string>();
-        
+
+        List<string> str_outlist = new List<string>();
 
 
         public enum betriebsmodus
@@ -110,6 +118,7 @@ namespace FOAM_Ventil_Com
             "x_stepper",
         };
 
+        int logging_enable = 0;
 		//&u16_x_abs_soll, 	// position piston ist
 		//&u16_x_abs_ist, 	// strom u
 		//& u16_current_u, 	// strom v
@@ -149,10 +158,23 @@ namespace FOAM_Ventil_Com
             cmbDAC1.DataSource = str_dac1_names;
             cmbDAC2.DataSource = str_dac2_names;
 
+            // Create Directory for LogFiles if not available yet
+
+            string currentDir = System.IO.Directory.GetCurrentDirectory();
+            string path = Path.GetFullPath(currentDir);
+
+            // search for directory with name LogFiles
+            path_log_files_dir = path + "\\LogFiles";
+
+            if (!Directory.Exists(path_log_files_dir))
+            {
+                // create directory
+                Directory.CreateDirectory(path_log_files_dir);
+            }
+
+            stopwatch = new Stopwatch();
 
 
-
-            
 
 
 
@@ -337,6 +359,21 @@ namespace FOAM_Ventil_Com
 
                         }
 
+                    }
+
+                    // if logging is enabled write the values to the log file
+                    if (logging_enable==1)
+                    {
+                        // generate line according to outlist
+                        string line = stopwatch.ElapsedMilliseconds.ToString();
+                        for (int i = 0; i < str_outlist_names.Length; i++)
+                        {
+                            line += ";";
+                            line += outlist_values[i];
+                        }
+
+                        // write line to file
+                        sw.WriteLine(line);
                     }
                     break;
                 case 8:
@@ -1030,6 +1067,66 @@ namespace FOAM_Ventil_Com
             }
         }
 
+        private void btnStartLog_Click(object sender, EventArgs e)
+        {
+            // generate file to write to
+            file_name = "LogFile_" + DateTime.Now.ToFileTime() + ".txt";
 
+            // concat working director path with filename to get full path
+            string path_file = path_log_files_dir + "\\" + file_name;
+
+            // create text file to write to
+            sw = File.CreateText(file_name);
+
+            // enable Auto flush of Stream Writer
+            sw.AutoFlush = true;
+
+
+
+            // write header to textfile
+
+            string header = "timestamp;";
+
+            for (int i = 0; i < str_outlist_names.Length; i++)
+            {
+                header += str_outlist_names[i];
+                header += ";";
+
+            }
+
+            sw.WriteLine(header);
+
+
+            // enable logging
+            logging_enable = 1;
+
+            // start stopwatch
+            stopwatch.Start();
+
+
+
+
+
+        }
+
+        private void stopLog_Click(object sender, EventArgs e)
+        {
+            // disable logging
+            logging_enable = 0;
+
+            // close stream writer
+            if (sw != null)
+            {
+                sw.Close();
+                sw = null;
+            }
+
+            // stop the time
+            stopwatch.Stop();
+
+            // user message
+            txtLogMessages.AppendText("Log File saved as "+file_name+".\r\n");
+
+        }
     }
 }
