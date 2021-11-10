@@ -30,12 +30,12 @@ namespace FOAM_Ventil_Com
         double duty;
         double analog_value;
         double adc_value;
-        double MAX_POS = 5.1;
-        double MIN_POS = -5.1;
+        double MAX_POS = 5.1*16;
+        double MIN_POS = -5.1*16;
         double MAX_STEP = 0.015;
         double MIN_STEP = -0.015;
         double MIN_STEPPER_SPEED = 0.5;
-        double MAX_STEPPER_SPEED = 16;
+        double MAX_STEPPER_SPEED = 60;
         byte[] receiveBuffer;
         float position;
         float[] f_trajectory_buffer;
@@ -91,11 +91,14 @@ namespace FOAM_Ventil_Com
                 "temp 4", // 4
                 "x_pm",   // 5
                 "x_abs_soll", // 6: desired absolut position of piston
-                "x_abs_ist",  // 7: actual absolute position of piston   
+                "x_abs_ist",  // 7: actual absolute position of piston
+                "current_u",   //8: current u 
+                "current_v",   //9: current v
+                "current_w",   //10: current w
             };
 
-        float[] outlist_values = new float[8];      // array that corresponds to values for selcted variables in outlist. 
-        int[] outlist_selected = new int[8];        // array that corresponds to selected variables in outlist
+        float[] outlist_values = new float[11];      // array that corresponds to values for selcted variables in outlist. 
+        int[] outlist_selected = new int[11];        // array that corresponds to selected variables in outlist
         int nr_of_selected_variables = 0;
 
         string[] str_dac1_names = new[]
@@ -131,7 +134,7 @@ namespace FOAM_Ventil_Com
         public Form1()
         {
             InitializeComponent();
-            nr_of_receive_bytes = 8*5;
+            nr_of_receive_bytes = 11*5;
             rxcount = 0;
             digitalValue = new byte[5];
             receiveBuffer = new byte[nr_of_receive_bytes];
@@ -325,11 +328,33 @@ namespace FOAM_Ventil_Com
                     }
                     break;
                 case 7:
-                    //txtActStepperPosition.Text = position.ToString();
+                    txtActStepperPosition.Text = position.ToString();
 
+                   
+                    break;
+                case 8:
+                    txtActStepperVelocity.Text = position.ToString();
+                    break;
+                case 9:
+                    txtLogMessages.AppendText("Stepper manually started.\r\n");
+                    break;
+                case 10:
+                    if (receiveBuffer[3] == 1)
+                    {
+                        txtLogMessages.AppendText("DAC1 variable set.\r\n");
+                        txtDAC1Value.Text = str_dac1_names[receiveBuffer[0]];
+                    }
+                    else if(receiveBuffer[3]==2)
+                    {
+                        txtLogMessages.AppendText("DAC2 variable set.\r\n");
+                        txtDAC2Value.Text = str_dac2_names[receiveBuffer[0]];
+                    }
+
+                    break;
+                case 0xEF: // outlist
                     int receive_buffer_index = 0;
                     float value;
-                    for (int i = 0; i < 8; i++)
+                    for (int i = 0; i < 11; i++)
                     {
                         if (outlist_selected[i] == 1)
                         {
@@ -350,7 +375,7 @@ namespace FOAM_Ventil_Com
                                 // body of foreach loop
                                 if (row.Cells[0].Value.ToString().Equals(str_outlist_names[i]))
                                 {
-                                    row.Cells[1].Value = value;
+                                    row.Cells[1].Value = Math.Round(value,3);
                                 }
                             }
 
@@ -362,7 +387,7 @@ namespace FOAM_Ventil_Com
                     }
 
                     // if logging is enabled write the values to the log file
-                    if (logging_enable==1)
+                    if (logging_enable == 1)
                     {
                         // generate line according to outlist
                         string line = stopwatch.ElapsedMilliseconds.ToString();
@@ -376,24 +401,11 @@ namespace FOAM_Ventil_Com
                         sw.WriteLine(line);
                     }
                     break;
-                case 8:
-                    txtActStepperVelocity.Text = position.ToString();
+                case 0xB:
+                    txtActPhase.Text = position.ToString();
                     break;
-                case 9:
-                    txtLogMessages.AppendText("Stepper manually started.\r\n");
-                    break;
-                case 10:
-                    if (receiveBuffer[3] == 1)
-                    {
-                        txtLogMessages.AppendText("DAC1 variable set.\r\n");
-                        txtDAC1Value.Text = str_dac1_names[receiveBuffer[0]];
-                    }
-                    else if(receiveBuffer[3]==2)
-                    {
-                        txtLogMessages.AppendText("DAC2 variable set.\r\n");
-                        txtDAC2Value.Text = str_dac2_names[receiveBuffer[0]];
-                    }
-
+                case 0xC:
+                    txtActMaxAmp.Text = position.ToString();
                     break;
                 case 0xFF:
                     int index = (int)receiveBuffer[0];
@@ -1127,6 +1139,73 @@ namespace FOAM_Ventil_Com
             // user message
             txtLogMessages.AppendText("Log File saved as "+file_name+".\r\n");
 
+        }
+
+        private void btnSetMaxAmp_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                float set_max_amp = Convert.ToSingle(txtSetMaxAmp.Text);
+
+
+                if ((set_max_amp >=0) && (set_max_amp <= 1))
+                {
+
+
+                    byte[] valueInByte = BitConverter.GetBytes(set_max_amp);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0xC;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                else
+                {
+                    MessageBox.Show("The selected value doesn't match the range", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+        }
+
+        private void btnSetPhi_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                float set_phi = Convert.ToSingle(txtSetPhi.Text);
+
+
+                if ((set_phi>= 0) && (set_phi <= 360))
+                {
+
+
+                    byte[] valueInByte = BitConverter.GetBytes(set_phi);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0xB;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                else
+                {
+                    MessageBox.Show("The selected value doesn't match the range", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

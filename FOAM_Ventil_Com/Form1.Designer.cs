@@ -30,9 +30,9 @@ namespace FOAM_Ventil_Com
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea2 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend2 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series2 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.progressBar1 = new System.Windows.Forms.ProgressBar();
             this.btnRefresh = new System.Windows.Forms.Button();
@@ -121,6 +121,15 @@ namespace FOAM_Ventil_Com
             this.txtTargetStepperPosition = new System.Windows.Forms.TextBox();
             this.label25 = new System.Windows.Forms.Label();
             this.btnSetStepperTargetPos = new System.Windows.Forms.Button();
+            this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.label29 = new System.Windows.Forms.Label();
+            this.label28 = new System.Windows.Forms.Label();
+            this.btnSetPhi = new System.Windows.Forms.Button();
+            this.txtActPhase = new System.Windows.Forms.TextBox();
+            this.txtSetPhi = new System.Windows.Forms.TextBox();
+            this.btnSetMaxAmp = new System.Windows.Forms.Button();
+            this.txtActMaxAmp = new System.Windows.Forms.TextBox();
+            this.txtSetMaxAmp = new System.Windows.Forms.TextBox();
             this.groupBox1.SuspendLayout();
             this.groupBox3.SuspendLayout();
             this.groupBox4.SuspendLayout();
@@ -131,6 +140,7 @@ namespace FOAM_Ventil_Com
             this.groupBox6.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.groupBox7.SuspendLayout();
+            this.groupBox8.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupBox1
@@ -644,17 +654,17 @@ namespace FOAM_Ventil_Com
             // 
             // chart1
             // 
-            chartArea1.Name = "ChartArea1";
-            this.chart1.ChartAreas.Add(chartArea1);
-            legend1.Enabled = false;
-            legend1.Name = "Legend1";
-            this.chart1.Legends.Add(legend1);
+            chartArea2.Name = "ChartArea1";
+            this.chart1.ChartAreas.Add(chartArea2);
+            legend2.Enabled = false;
+            legend2.Name = "Legend1";
+            this.chart1.Legends.Add(legend2);
             this.chart1.Location = new System.Drawing.Point(18, 124);
             this.chart1.Name = "chart1";
-            series1.ChartArea = "ChartArea1";
-            series1.Legend = "Legend1";
-            series1.Name = "Series1";
-            this.chart1.Series.Add(series1);
+            series2.ChartArea = "ChartArea1";
+            series2.Legend = "Legend1";
+            series2.Name = "Series1";
+            this.chart1.Series.Add(series2);
             this.chart1.Size = new System.Drawing.Size(262, 152);
             this.chart1.TabIndex = 26;
             this.chart1.Text = "chart1";
@@ -701,7 +711,7 @@ namespace FOAM_Ventil_Com
             this.txtLogMessages.Margin = new System.Windows.Forms.Padding(1);
             this.txtLogMessages.Multiline = true;
             this.txtLogMessages.Name = "txtLogMessages";
-            this.txtLogMessages.Size = new System.Drawing.Size(313, 263);
+            this.txtLogMessages.Size = new System.Drawing.Size(294, 263);
             this.txtLogMessages.TabIndex = 26;
             // 
             // groupBox2
@@ -709,7 +719,7 @@ namespace FOAM_Ventil_Com
             this.groupBox2.Controls.Add(this.txtLogMessages);
             this.groupBox2.Location = new System.Drawing.Point(1041, 249);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(321, 282);
+            this.groupBox2.Size = new System.Drawing.Size(302, 282);
             this.groupBox2.TabIndex = 27;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Messages";
@@ -832,7 +842,7 @@ namespace FOAM_Ventil_Com
             this.groupBox6.Controls.Add(this.cmbVariableSelector);
             this.groupBox6.Location = new System.Drawing.Point(553, 148);
             this.groupBox6.Name = "groupBox6";
-            this.groupBox6.Size = new System.Drawing.Size(471, 379);
+            this.groupBox6.Size = new System.Drawing.Size(471, 256);
             this.groupBox6.TabIndex = 29;
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Variable Monitor";
@@ -892,7 +902,7 @@ namespace FOAM_Ventil_Com
             this.dataGridView1.GridColor = System.Drawing.SystemColors.ActiveBorder;
             this.dataGridView1.Location = new System.Drawing.Point(7, 67);
             this.dataGridView1.Name = "dataGridView1";
-            this.dataGridView1.Size = new System.Drawing.Size(446, 152);
+            this.dataGridView1.Size = new System.Drawing.Size(446, 175);
             this.dataGridView1.TabIndex = 39;
             this.dataGridView1.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellContentClick);
             // 
@@ -1091,12 +1101,102 @@ namespace FOAM_Ventil_Com
             this.btnSetStepperTargetPos.UseVisualStyleBackColor = true;
             this.btnSetStepperTargetPos.Click += new System.EventHandler(this.btnSetStepperTargetPos_Click);
             // 
+            // groupBox8
+            // 
+            this.groupBox8.Controls.Add(this.label29);
+            this.groupBox8.Controls.Add(this.label28);
+            this.groupBox8.Controls.Add(this.btnSetPhi);
+            this.groupBox8.Controls.Add(this.txtActPhase);
+            this.groupBox8.Controls.Add(this.txtSetPhi);
+            this.groupBox8.Controls.Add(this.btnSetMaxAmp);
+            this.groupBox8.Controls.Add(this.txtActMaxAmp);
+            this.groupBox8.Controls.Add(this.txtSetMaxAmp);
+            this.groupBox8.Location = new System.Drawing.Point(555, 410);
+            this.groupBox8.Name = "groupBox8";
+            this.groupBox8.Size = new System.Drawing.Size(468, 116);
+            this.groupBox8.TabIndex = 31;
+            this.groupBox8.TabStop = false;
+            this.groupBox8.Text = "Set AP for Coils";
+            // 
+            // label29
+            // 
+            this.label29.AutoSize = true;
+            this.label29.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label29.Location = new System.Drawing.Point(15, 73);
+            this.label29.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label29.Name = "label29";
+            this.label29.Size = new System.Drawing.Size(113, 13);
+            this.label29.TabIndex = 41;
+            this.label29.Text = "Phase Phi (0-360°)";
+            // 
+            // label28
+            // 
+            this.label28.AutoSize = true;
+            this.label28.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label28.Location = new System.Drawing.Point(15, 23);
+            this.label28.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label28.Name = "label28";
+            this.label28.Size = new System.Drawing.Size(111, 13);
+            this.label28.TabIndex = 40;
+            this.label28.Text = "Max Amplitude 0-1";
+            // 
+            // btnSetPhi
+            // 
+            this.btnSetPhi.Location = new System.Drawing.Point(202, 89);
+            this.btnSetPhi.Margin = new System.Windows.Forms.Padding(1);
+            this.btnSetPhi.Name = "btnSetPhi";
+            this.btnSetPhi.Size = new System.Drawing.Size(42, 21);
+            this.btnSetPhi.TabIndex = 40;
+            this.btnSetPhi.Text = "set";
+            this.btnSetPhi.UseVisualStyleBackColor = true;
+            this.btnSetPhi.Click += new System.EventHandler(this.btnSetPhi_Click);
+            // 
+            // txtActPhase
+            // 
+            this.txtActPhase.Location = new System.Drawing.Point(282, 89);
+            this.txtActPhase.Name = "txtActPhase";
+            this.txtActPhase.Size = new System.Drawing.Size(95, 20);
+            this.txtActPhase.TabIndex = 39;
+            // 
+            // txtSetPhi
+            // 
+            this.txtSetPhi.Location = new System.Drawing.Point(18, 89);
+            this.txtSetPhi.Name = "txtSetPhi";
+            this.txtSetPhi.Size = new System.Drawing.Size(152, 20);
+            this.txtSetPhi.TabIndex = 38;
+            // 
+            // btnSetMaxAmp
+            // 
+            this.btnSetMaxAmp.Location = new System.Drawing.Point(202, 38);
+            this.btnSetMaxAmp.Margin = new System.Windows.Forms.Padding(1);
+            this.btnSetMaxAmp.Name = "btnSetMaxAmp";
+            this.btnSetMaxAmp.Size = new System.Drawing.Size(42, 21);
+            this.btnSetMaxAmp.TabIndex = 37;
+            this.btnSetMaxAmp.Text = "set";
+            this.btnSetMaxAmp.UseVisualStyleBackColor = true;
+            this.btnSetMaxAmp.Click += new System.EventHandler(this.btnSetMaxAmp_Click);
+            // 
+            // txtActMaxAmp
+            // 
+            this.txtActMaxAmp.Location = new System.Drawing.Point(282, 39);
+            this.txtActMaxAmp.Name = "txtActMaxAmp";
+            this.txtActMaxAmp.Size = new System.Drawing.Size(95, 20);
+            this.txtActMaxAmp.TabIndex = 1;
+            // 
+            // txtSetMaxAmp
+            // 
+            this.txtSetMaxAmp.Location = new System.Drawing.Point(18, 39);
+            this.txtSetMaxAmp.Name = "txtSetMaxAmp";
+            this.txtSetMaxAmp.Size = new System.Drawing.Size(152, 20);
+            this.txtSetMaxAmp.TabIndex = 0;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveBorder;
-            this.ClientSize = new System.Drawing.Size(1403, 537);
+            this.ClientSize = new System.Drawing.Size(1355, 561);
+            this.Controls.Add(this.groupBox8);
             this.Controls.Add(this.groupBox7);
             this.Controls.Add(this.groupBox6);
             this.Controls.Add(this.groupBox5);
@@ -1129,6 +1229,8 @@ namespace FOAM_Ventil_Com
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             this.groupBox7.ResumeLayout(false);
             this.groupBox7.PerformLayout();
+            this.groupBox8.ResumeLayout(false);
+            this.groupBox8.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -1224,6 +1326,15 @@ namespace FOAM_Ventil_Com
         private System.Windows.Forms.Button stopLog;
         private System.Windows.Forms.Button btnStartLog;
         private System.Windows.Forms.ComboBox cmbDAC2;
+        private System.Windows.Forms.GroupBox groupBox8;
+        private System.Windows.Forms.Label label28;
+        private System.Windows.Forms.Button btnSetPhi;
+        private System.Windows.Forms.TextBox txtActPhase;
+        private System.Windows.Forms.TextBox txtSetPhi;
+        private System.Windows.Forms.Button btnSetMaxAmp;
+        private System.Windows.Forms.TextBox txtActMaxAmp;
+        private System.Windows.Forms.TextBox txtSetMaxAmp;
+        private System.Windows.Forms.Label label29;
     }
 }
 
