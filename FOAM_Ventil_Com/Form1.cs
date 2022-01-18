@@ -13,9 +13,13 @@ using System.Windows.Forms.DataVisualization.Charting;
 using System.Diagnostics;
 
 
+using Ivi.Visa.Interop;
+
+
+
 namespace FOAM_Ventil_Com
 {
-  
+
 
     public partial class Form1 : Form
     {
@@ -30,8 +34,8 @@ namespace FOAM_Ventil_Com
         double duty;
         double analog_value;
         double adc_value;
-        double MAX_POS = 5.1*16;
-        double MIN_POS = -5.1*16;
+        double MAX_POS = 5.1 * 16;
+        double MIN_POS = -5.1 * 16;
         double MAX_STEP = 0.015;
         double MIN_STEP = -0.015;
         double MIN_STEPPER_SPEED = 0.5;
@@ -44,8 +48,10 @@ namespace FOAM_Ventil_Com
         Color ZHAW_Color;
         string path_log_files_dir;
         StreamWriter sw;
+        StreamWriter sw_force;
         string file_name;
         Stopwatch stopwatch;
+        Ivi.Visa.Interop.ResourceManager rm;
 
 
 
@@ -105,7 +111,7 @@ namespace FOAM_Ventil_Com
         {
             "x_abs_soll",
             "x_abs_ist",
-            "strom u", 
+            "strom u",
             "strom v",
             "strom w",
             "x_stepper",
@@ -122,19 +128,19 @@ namespace FOAM_Ventil_Com
         };
 
         int logging_enable = 0;
-		//&u16_x_abs_soll, 	// position piston ist
-		//&u16_x_abs_ist, 	// strom u
-		//& u16_current_u, 	// strom v
-		//&u16_current_v, 	// strom w
-		//&u16_current_w, 	// position soll x_abs_soll
-		//&u16_pos_stepper, 	// position stepper
+        //&u16_x_abs_soll, 	// position piston ist
+        //&u16_x_abs_ist, 	// strom u
+        //& u16_current_u, 	// strom v
+        //&u16_current_v, 	// strom w
+        //&u16_current_w, 	// position soll x_abs_soll
+        //&u16_pos_stepper, 	// position stepper
 
 
 
         public Form1()
         {
             InitializeComponent();
-            nr_of_receive_bytes = 11*5;
+            nr_of_receive_bytes = 11 * 5;
             rxcount = 0;
             digitalValue = new byte[5];
             receiveBuffer = new byte[nr_of_receive_bytes];
@@ -151,7 +157,7 @@ namespace FOAM_Ventil_Com
             // define ZHAW Color
             ZHAW_Color = new Color();
             ZHAW_Color = Color.FromArgb(18, 102, 172);
-           
+
 
             // set color of group boxes
             //asdf.ForeColor = ZHAW_Color;
@@ -179,7 +185,7 @@ namespace FOAM_Ventil_Com
 
 
 
-
+            rm = new Ivi.Visa.Interop.ResourceManager();
 
         }
 
@@ -197,6 +203,8 @@ namespace FOAM_Ventil_Com
                 serialPort1.Open();
                 progressBar1.Value = 100;
 
+                //rxcount = 0;
+
 
                 //serialPort1.DataReceived += serialPort1_DataReceived;
 
@@ -210,8 +218,17 @@ namespace FOAM_Ventil_Com
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            // load com ports to combo box
             String[] ports = SerialPort.GetPortNames();
             cmbComPort.Items.AddRange(ports);
+            cmbComPort.SelectedIndex = 0;
+
+            // load visa device names to combo box
+            String[] devices = rm.FindRsrc("?*INSTR");
+
+            cmbVisaResource.Items.AddRange(devices);
+            cmbVisaResource.SelectedIndex = 0;
+
         }
 
         private void btnClose_Click(object sender, EventArgs e)
@@ -264,7 +281,7 @@ namespace FOAM_Ventil_Com
 
 
 
-            rxcount+=serialPort1.Read(receiveBuffer, rxcount, nr_of_receive_bytes-rxcount);
+            rxcount += serialPort1.Read(receiveBuffer, rxcount, nr_of_receive_bytes - rxcount);
 
             if (rxcount < nr_of_receive_bytes) return;
             rxcount = 0;
@@ -287,21 +304,21 @@ namespace FOAM_Ventil_Com
 
             position = BitConverter.ToSingle(digitalValue, 0);
 
-           
-            switch(receiveBuffer[4])
+
+            switch (receiveBuffer[4])
             {
                 case 0:
                     txtActualValuePosition.Text = position.ToString();
-                break;
+                    break;
                 case 1:
                     txtActStepValue.Text = position.ToString();
-                break;
+                    break;
                 case 2:
                     txtLogMessages.AppendText("Control started.\r\n");
                     break;
                 case 3:
                     txtActPos.Text = position.ToString();
-                break;
+                    break;
                 case 4:
                     txtLogMessages.AppendText("Trajectory send successful.\r\n");
                     break;
@@ -330,7 +347,7 @@ namespace FOAM_Ventil_Com
                 case 7:
                     txtActStepperPosition.Text = position.ToString();
 
-                   
+
                     break;
                 case 8:
                     txtActStepperVelocity.Text = position.ToString();
@@ -344,7 +361,7 @@ namespace FOAM_Ventil_Com
                         txtLogMessages.AppendText("DAC1 variable set.\r\n");
                         txtDAC1Value.Text = str_dac1_names[receiveBuffer[0]];
                     }
-                    else if(receiveBuffer[3]==2)
+                    else if (receiveBuffer[3] == 2)
                     {
                         txtLogMessages.AppendText("DAC2 variable set.\r\n");
                         txtDAC2Value.Text = str_dac2_names[receiveBuffer[0]];
@@ -375,7 +392,7 @@ namespace FOAM_Ventil_Com
                                 // body of foreach loop
                                 if (row.Cells[0].Value.ToString().Equals(str_outlist_names[i]))
                                 {
-                                    row.Cells[1].Value = Math.Round(value,3);
+                                    row.Cells[1].Value = Math.Round(value, 3);
                                 }
                             }
 
@@ -417,9 +434,9 @@ namespace FOAM_Ventil_Com
                     txtLogMessages.AppendText("Unknown.\r\n");
                     break;
             }
-                
-        
-   
+
+
+
 
         }
 
@@ -444,7 +461,7 @@ namespace FOAM_Ventil_Com
 
                 if ((set_position > MIN_POS) && (set_position < MAX_POS))
                 {
-                    
+
 
                     byte[] valueInByte = BitConverter.GetBytes(set_position);
                     byte[] sendData = new byte[5];
@@ -625,11 +642,11 @@ namespace FOAM_Ventil_Com
                     {
                         var line = reader.ReadLine();
                         var values = line.Split(',');
-                        for (int i = 0; i<128; i++)
+                        for (int i = 0; i < 128; i++)
                         {
                             f_trajectory_buffer[i] = float.Parse(values[i]);
                         }
-                        
+
 
                     }
                 }
@@ -658,7 +675,7 @@ namespace FOAM_Ventil_Com
 
         private void radioButton2_CheckedChanged(object sender, EventArgs e)
         {
-            
+
 
             RadioButton rb = sender as RadioButton;
 
@@ -757,7 +774,7 @@ namespace FOAM_Ventil_Com
         {
             try
             {
-                for (int i = 0; i<128; i++)
+                for (int i = 0; i < 128; i++)
                 {
                     byte[] valueInByte = BitConverter.GetBytes(f_trajectory_buffer[i]);
                     byte[] sendData = new byte[5];
@@ -769,7 +786,7 @@ namespace FOAM_Ventil_Com
 
                     serialPort1.Write(sendData, 0, sendData.Length);
                 }
-                
+
 
             }
             catch (Exception error)
@@ -786,23 +803,23 @@ namespace FOAM_Ventil_Com
             }
             else
                 try
-            {
+                {
 
 
-                byte[] sendData = new byte[5];
-                sendData[4] = 0x2;
-                sendData[3] = 0x0;
-                sendData[2] = 0x0;
-                sendData[1] = 0x0;
-                sendData[0] = 0x0;
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x2;
+                    sendData[3] = 0x0;
+                    sendData[2] = 0x0;
+                    sendData[1] = 0x0;
+                    sendData[0] = 0x0;
 
-                serialPort1.Write(sendData, 0, sendData.Length);
+                    serialPort1.Write(sendData, 0, sendData.Length);
 
-            }
-            catch (Exception error)
-            {
-                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+                }
+                catch (Exception error)
+                {
+                    MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
         }
 
         private void label17_Click(object sender, EventArgs e)
@@ -818,19 +835,19 @@ namespace FOAM_Ventil_Com
 
             // check if this name is already in the outlist
 
-            
+
             for (int i = 0; i < dataGridView1.RowCount; i++)
             {
-                    
+
                 if (dataGridView1.Rows[i].Cells[0].Value.ToString().Equals(str_outlist_names[index]))
                 {
                     MessageBox.Show("Variable already in outlist.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
-                    
+
             }
 
-            
+
 
             // add row to data table for the selected variable
             //table.Rows.Add(str_outlist_names[index],0, false)
@@ -872,7 +889,7 @@ namespace FOAM_Ventil_Com
 
         }
 
-      
+
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
@@ -982,10 +999,11 @@ namespace FOAM_Ventil_Com
 
         private void btnSetVelocityStepper_Click(object sender, EventArgs e)
         {
+            
             try
             {
-                float set_position = Convert.ToSingle(txtStepperVelocity.Text);
 
+                float set_position = Convert.ToSingle(txtStepperVelocity.Text);
 
                 if ((set_position > MIN_STEPPER_SPEED) && (set_position < MAX_STEPPER_SPEED))
                 {
@@ -1043,7 +1061,7 @@ namespace FOAM_Ventil_Com
 
 
                 serialPort1.Write(sendData, 0, sendData.Length);
-               
+
             }
             catch (Exception error)
             {
@@ -1137,18 +1155,224 @@ namespace FOAM_Ventil_Com
             stopwatch.Stop();
 
             // user message
-            txtLogMessages.AppendText("Log File saved as "+file_name+".\r\n");
+            txtLogMessages.AppendText("Log File saved as " + file_name + ".\r\n");
 
         }
 
         private void btnSetMaxAmp_Click(object sender, EventArgs e)
         {
+
+            float set_max_amp = Convert.ToSingle(txtSetMaxAmp.Text);
+
+            v_set_max_amp(set_max_amp);
+            
+
+        }
+
+        private void btnSetPhi_Click(object sender, EventArgs e)
+        {
+            float set_phi = Convert.ToSingle(txtSetPhi.Text);
+
+            v_set_phi(set_phi);
+        }
+
+        private void groupBox9_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnSweep_Click(object sender, EventArgs e)
+
+        {
+
+            // check if serial port is open, otherwise stop process
+            if (!serialPort1.IsOpen)
+            {
+                MessageBox.Show("Serial Port not open. ");
+                return;
+            }
+
+            // open resource
+            string visa_device = cmbVisaResource.SelectedItem.ToString();
+            Console.WriteLine(visa_device);
+
+            Ivi.Visa.Interop.FormattedIO488 myDmm = new Ivi.Visa.Interop.FormattedIO488(); //Open a new Formatted IO 488 session
+            myDmm.IO = (IMessage)rm.Open(visa_device, AccessMode.NO_LOCK, 2000, ""); //Open up a handle to the DMM with a 2 second timeout
+            //myDmm.IO.Timeout = 3000; //You can also set your timeout by doing this command, sets to 3 seconds
+
+            // preparation of device
+            myDmm.IO.Clear(); //Send a device clear first to stop any measurements in process
+            myDmm.WriteString("*RST", true); //Reset the device
+            myDmm.WriteString("*IDN?", true); //Get the IDN string
+            string IDN = myDmm.ReadString();
+            Console.WriteLine(IDN); //report the DMM's identity
+            myDmm.WriteString("CONF:VOLT:DC", true);
+            //DmmClass.CheckDMMError(myDmm); //Check if the DMM has any errors
+            myDmm.WriteString("READ?", true);
+            float dc_value = Convert.ToSingle(myDmm.ReadString());
+            CheckDMMError(myDmm);
+
+            // preparation of file which is saved
+            // generate file to write to
+            file_name = "Force_characteristics_Piston_" + DateTime.Now.ToFileTime() + ".txt";
+
+            // concat working director path with filename to get full path
+            string path_file = path_log_files_dir + "\\" + file_name;
+
+            // create text file to write to
+            sw_force = File.CreateText(file_name);
+
+            // enable Auto flush of Stream Writer
+            sw_force.AutoFlush = true;
+
+            float delta_phi;
+            float phi = 0;
+            float max_amp;
             try
             {
-                float set_max_amp = Convert.ToSingle(txtSetMaxAmp.Text);
+                delta_phi = Convert.ToSingle(txtResolutionDeg.Text);
+                max_amp = Convert.ToSingle(txtMaxAmpSweep.Text);//Convert.ToSingle(txtSetPhi.Text);//Convert.ToSingle(txtMaxAmpSweep.Text);
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show("No value specified for either max amp and/or resolution deg.");
+                // close resource
+                myDmm.IO.Close();
+
+                return;
+            }
+            
+
+            v_set_max_amp(max_amp);
+
+            string line = "phi;voltage (force)";
+            sw_force.WriteLine(line);
 
 
-                if ((set_max_amp >=0) && (set_max_amp <= 1))
+            float value = 0;
+
+            while (phi < 360)
+            {
+                // adjust phi to get no operating point
+
+                v_set_phi(phi);
+
+                // update progress bar
+                value = phi / 360 * 100;
+                //ThreadSafe.SetValue(this.progressBar2, (int)phi/360*100);
+                this.Invoke((MethodInvoker)delegate {
+                    progressBar2.Value = (int)(phi / 360 * 100);
+                });
+
+                // read dc value from dmm which corresponds to force
+                myDmm.WriteString("READ?", true);
+                dc_value = Convert.ToSingle(myDmm.ReadString());
+
+                Console.WriteLine(dc_value.ToString());
+
+                line = phi.ToString() + ";" + dc_value.ToString() ;
+                sw_force.WriteLine(line);
+
+
+                
+                phi += delta_phi;
+            }
+
+            phi = 0;
+            while (phi < 360)
+            {
+                // adjust phi to get no operating point
+
+                v_set_phi(phi);
+
+                // update progress bar
+                value = phi / 360 * 100;
+                //ThreadSafe.SetValue(this.progressBar2, (int)phi/360*100);
+                this.Invoke((MethodInvoker)delegate {
+                    progressBar2.Value = (int)(phi / 360 * 100);
+                });
+
+                // read dc value from dmm which corresponds to force
+                myDmm.WriteString("READ?", true);
+                dc_value = Convert.ToSingle(myDmm.ReadString());
+
+                Console.WriteLine(dc_value.ToString());
+
+                line = phi.ToString() + ";" + dc_value.ToString();
+                sw_force.WriteLine(line);
+
+
+
+                phi += delta_phi;
+            }
+
+
+
+            this.Invoke((MethodInvoker)delegate {
+                progressBar2.Value = 100;
+            });
+
+
+            // close file
+            // close stream writer
+            if (sw_force != null)
+            {
+                sw_force.Close();
+                sw_force = null;
+            }
+
+            // user message
+            txtLogMessages.AppendText("Force characteristics saved as " + file_name + ".\r\n");
+
+            // close resource
+            myDmm.IO.Close();
+
+        }
+
+        private void label31_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label32_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        public void CheckDMMError(FormattedIO488 myDmm)
+        {
+            myDmm.WriteString("SYST:ERR?", true);
+            string errStr = myDmm.ReadString();
+            if (errStr.Contains("No error")) //If no error, then return
+                return;
+            //If there is an error, read out all of the errors and return them in an exception
+            else
+            {
+                string errStr2 = "";
+                do
+                {
+                    myDmm.WriteString("SYST:ERR?", true);
+                    errStr2 = myDmm.ReadString();
+                    if (!errStr2.Contains("No error")) errStr = errStr + "\n" + errStr2;
+
+                } while (!errStr2.Contains("No error"));
+                throw new Exception("Exception: Encountered system error(s)\n" + errStr);
+            }
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void v_set_max_amp(float set_max_amp)
+        {
+            try
+            {
+
+
+
+                if ((set_max_amp >= 0) && (set_max_amp <= 1))
                 {
 
 
@@ -1172,17 +1396,16 @@ namespace FOAM_Ventil_Com
             {
                 MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-
         }
 
-        private void btnSetPhi_Click(object sender, EventArgs e)
+        private void v_set_phi(float set_phi)
         {
             try
             {
-                float set_phi = Convert.ToSingle(txtSetPhi.Text);
 
 
-                if ((set_phi>= 0) && (set_phi <= 360))
+
+                if ((set_phi >= 0) && (set_phi <= 360))
                 {
 
 
