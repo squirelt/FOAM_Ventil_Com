@@ -30,9 +30,9 @@ namespace FOAM_Ventil_Com
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea3 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend3 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series3 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.progressBar1 = new System.Windows.Forms.ProgressBar();
             this.btnRefresh = new System.Windows.Forms.Button();
@@ -131,14 +131,14 @@ namespace FOAM_Ventil_Com
             this.txtActMaxAmp = new System.Windows.Forms.TextBox();
             this.txtSetMaxAmp = new System.Windows.Forms.TextBox();
             this.groupBox9 = new System.Windows.Forms.GroupBox();
-            this.btnSweep = new System.Windows.Forms.Button();
-            this.label30 = new System.Windows.Forms.Label();
-            this.txtMaxAmpSweep = new System.Windows.Forms.TextBox();
-            this.label31 = new System.Windows.Forms.Label();
-            this.cmbVisaResource = new System.Windows.Forms.ComboBox();
-            this.label33 = new System.Windows.Forms.Label();
-            this.txtResolutionDeg = new System.Windows.Forms.TextBox();
             this.progressBar2 = new System.Windows.Forms.ProgressBar();
+            this.txtResolutionDeg = new System.Windows.Forms.TextBox();
+            this.label33 = new System.Windows.Forms.Label();
+            this.cmbVisaResource = new System.Windows.Forms.ComboBox();
+            this.label31 = new System.Windows.Forms.Label();
+            this.txtMaxAmpSweep = new System.Windows.Forms.TextBox();
+            this.label30 = new System.Windows.Forms.Label();
+            this.btnSweep = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
             this.groupBox3.SuspendLayout();
             this.groupBox4.SuspendLayout();
@@ -338,6 +338,7 @@ namespace FOAM_Ventil_Com
             // serialPort1
             // 
             this.serialPort1.DataReceived += new System.IO.Ports.SerialDataReceivedEventHandler(this.serialPort1_DataReceived);
+
             // 
             // txtResult
             // 
@@ -664,17 +665,17 @@ namespace FOAM_Ventil_Com
             // 
             // chart1
             // 
-            chartArea3.Name = "ChartArea1";
-            this.chart1.ChartAreas.Add(chartArea3);
-            legend3.Enabled = false;
-            legend3.Name = "Legend1";
-            this.chart1.Legends.Add(legend3);
+            chartArea1.Name = "ChartArea1";
+            this.chart1.ChartAreas.Add(chartArea1);
+            legend1.Enabled = false;
+            legend1.Name = "Legend1";
+            this.chart1.Legends.Add(legend1);
             this.chart1.Location = new System.Drawing.Point(18, 124);
             this.chart1.Name = "chart1";
-            series3.ChartArea = "ChartArea1";
-            series3.Legend = "Legend1";
-            series3.Name = "Series1";
-            this.chart1.Series.Add(series3);
+            series1.ChartArea = "ChartArea1";
+            series1.Legend = "Legend1";
+            series1.Name = "Series1";
+            this.chart1.Series.Add(series1);
             this.chart1.Size = new System.Drawing.Size(262, 152);
             this.chart1.TabIndex = 26;
             this.chart1.Text = "chart1";
@@ -1218,32 +1219,40 @@ namespace FOAM_Ventil_Com
             this.groupBox9.Text = "Sweep";
             this.groupBox9.Enter += new System.EventHandler(this.groupBox9_Enter);
             // 
-            // btnSweep
+            // progressBar2
             // 
-            this.btnSweep.Location = new System.Drawing.Point(814, 19);
-            this.btnSweep.Name = "btnSweep";
-            this.btnSweep.Size = new System.Drawing.Size(106, 32);
-            this.btnSweep.TabIndex = 33;
-            this.btnSweep.Text = "sweep";
-            this.btnSweep.UseVisualStyleBackColor = true;
-            this.btnSweep.Click += new System.EventHandler(this.btnSweep_Click);
+            this.progressBar2.Location = new System.Drawing.Point(924, 19);
+            this.progressBar2.Margin = new System.Windows.Forms.Padding(1);
+            this.progressBar2.Name = "progressBar2";
+            this.progressBar2.Size = new System.Drawing.Size(144, 31);
+            this.progressBar2.TabIndex = 49;
             // 
-            // label30
+            // txtResolutionDeg
             // 
-            this.label30.AutoSize = true;
-            this.label30.Location = new System.Drawing.Point(18, 26);
-            this.label30.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
-            this.label30.Name = "label30";
-            this.label30.Size = new System.Drawing.Size(80, 13);
-            this.label30.TabIndex = 33;
-            this.label30.Text = "VISA Resource";
+            this.txtResolutionDeg.Location = new System.Drawing.Point(716, 24);
+            this.txtResolutionDeg.Name = "txtResolutionDeg";
+            this.txtResolutionDeg.Size = new System.Drawing.Size(78, 20);
+            this.txtResolutionDeg.TabIndex = 48;
+            this.txtResolutionDeg.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
             // 
-            // txtMaxAmpSweep
+            // label33
             // 
-            this.txtMaxAmpSweep.Location = new System.Drawing.Point(525, 24);
-            this.txtMaxAmpSweep.Name = "txtMaxAmpSweep";
-            this.txtMaxAmpSweep.Size = new System.Drawing.Size(78, 20);
-            this.txtMaxAmpSweep.TabIndex = 42;
+            this.label33.AutoSize = true;
+            this.label33.Location = new System.Drawing.Point(620, 27);
+            this.label33.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label33.Name = "label33";
+            this.label33.Size = new System.Drawing.Size(86, 13);
+            this.label33.TabIndex = 47;
+            this.label33.Text = "deg resolution [°]";
+            // 
+            // cmbVisaResource
+            // 
+            this.cmbVisaResource.FormattingEnabled = true;
+            this.cmbVisaResource.Location = new System.Drawing.Point(113, 22);
+            this.cmbVisaResource.Margin = new System.Windows.Forms.Padding(1);
+            this.cmbVisaResource.Name = "cmbVisaResource";
+            this.cmbVisaResource.Size = new System.Drawing.Size(333, 21);
+            this.cmbVisaResource.TabIndex = 44;
             // 
             // label31
             // 
@@ -1256,40 +1265,32 @@ namespace FOAM_Ventil_Com
             this.label31.Text = "max amp";
             this.label31.Click += new System.EventHandler(this.label31_Click);
             // 
-            // cmbVisaResource
+            // txtMaxAmpSweep
             // 
-            this.cmbVisaResource.FormattingEnabled = true;
-            this.cmbVisaResource.Location = new System.Drawing.Point(113, 22);
-            this.cmbVisaResource.Margin = new System.Windows.Forms.Padding(1);
-            this.cmbVisaResource.Name = "cmbVisaResource";
-            this.cmbVisaResource.Size = new System.Drawing.Size(333, 21);
-            this.cmbVisaResource.TabIndex = 44;
+            this.txtMaxAmpSweep.Location = new System.Drawing.Point(525, 24);
+            this.txtMaxAmpSweep.Name = "txtMaxAmpSweep";
+            this.txtMaxAmpSweep.Size = new System.Drawing.Size(78, 20);
+            this.txtMaxAmpSweep.TabIndex = 42;
             // 
-            // label33
+            // label30
             // 
-            this.label33.AutoSize = true;
-            this.label33.Location = new System.Drawing.Point(620, 27);
-            this.label33.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
-            this.label33.Name = "label33";
-            this.label33.Size = new System.Drawing.Size(86, 13);
-            this.label33.TabIndex = 47;
-            this.label33.Text = "deg resolution [°]";
+            this.label30.AutoSize = true;
+            this.label30.Location = new System.Drawing.Point(18, 26);
+            this.label30.Margin = new System.Windows.Forms.Padding(1, 0, 1, 0);
+            this.label30.Name = "label30";
+            this.label30.Size = new System.Drawing.Size(80, 13);
+            this.label30.TabIndex = 33;
+            this.label30.Text = "VISA Resource";
             // 
-            // txtResolutionDeg
+            // btnSweep
             // 
-            this.txtResolutionDeg.Location = new System.Drawing.Point(716, 24);
-            this.txtResolutionDeg.Name = "txtResolutionDeg";
-            this.txtResolutionDeg.Size = new System.Drawing.Size(78, 20);
-            this.txtResolutionDeg.TabIndex = 48;
-            this.txtResolutionDeg.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
-            // 
-            // progressBar2
-            // 
-            this.progressBar2.Location = new System.Drawing.Point(924, 19);
-            this.progressBar2.Margin = new System.Windows.Forms.Padding(1);
-            this.progressBar2.Name = "progressBar2";
-            this.progressBar2.Size = new System.Drawing.Size(144, 31);
-            this.progressBar2.TabIndex = 49;
+            this.btnSweep.Location = new System.Drawing.Point(814, 19);
+            this.btnSweep.Name = "btnSweep";
+            this.btnSweep.Size = new System.Drawing.Size(106, 32);
+            this.btnSweep.TabIndex = 33;
+            this.btnSweep.Text = "sweep";
+            this.btnSweep.UseVisualStyleBackColor = true;
+            this.btnSweep.Click += new System.EventHandler(this.btnSweep_Click);
             // 
             // Form1
             // 

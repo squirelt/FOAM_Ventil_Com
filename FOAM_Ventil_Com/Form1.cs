@@ -19,7 +19,7 @@ using Ivi.Visa.Interop;
 
 namespace FOAM_Ventil_Com
 {
-
+    
 
     public partial class Form1 : Form
     {
@@ -52,6 +52,14 @@ namespace FOAM_Ventil_Com
         string file_name;
         Stopwatch stopwatch;
         Ivi.Visa.Interop.ResourceManager rm;
+        public const int nr_of_outlist_items = 12;
+        double current_u;
+        double current_v;
+        double current_w;
+        int current_ready;
+        string visa_device;
+
+
 
 
 
@@ -101,10 +109,11 @@ namespace FOAM_Ventil_Com
                 "current_u",   //8: current u 
                 "current_v",   //9: current v
                 "current_w",   //10: current w
+                "x_piston_rel",
             };
 
-        float[] outlist_values = new float[11];      // array that corresponds to values for selcted variables in outlist. 
-        int[] outlist_selected = new int[11];        // array that corresponds to selected variables in outlist
+        float[] outlist_values = new float[nr_of_outlist_items];      // array that corresponds to values for selcted variables in outlist. 
+        int[] outlist_selected = new int[nr_of_outlist_items];        // array that corresponds to selected variables in outlist
         int nr_of_selected_variables = 0;
 
         string[] str_dac1_names = new[]
@@ -140,7 +149,7 @@ namespace FOAM_Ventil_Com
         public Form1()
         {
             InitializeComponent();
-            nr_of_receive_bytes = 11 * 5;
+            nr_of_receive_bytes = nr_of_outlist_items * 5;
             rxcount = 0;
             digitalValue = new byte[5];
             receiveBuffer = new byte[nr_of_receive_bytes];
@@ -287,7 +296,56 @@ namespace FOAM_Ventil_Com
             rxcount = 0;
 
 
-            this.Invoke(new EventHandler(ShowData));
+            digitalValue[0] = receiveBuffer[0];
+            digitalValue[1] = receiveBuffer[1];
+            digitalValue[2] = receiveBuffer[2];
+            digitalValue[3] = receiveBuffer[3];
+
+            position = BitConverter.ToSingle(digitalValue, 0);
+
+            switch (receiveBuffer[4])
+            {
+                case 0xE:
+                    current_u = position;
+
+                    digitalValue[0] = receiveBuffer[5];
+                    digitalValue[1] = receiveBuffer[6];
+                    digitalValue[2] = receiveBuffer[7];
+                    digitalValue[3] = receiveBuffer[8];
+
+                    position = BitConverter.ToSingle(digitalValue, 0);
+                    current_v = position;
+
+                    digitalValue[0] = receiveBuffer[10];
+                    digitalValue[1] = receiveBuffer[11];
+                    digitalValue[2] = receiveBuffer[12];
+                    digitalValue[3] = receiveBuffer[13];
+
+                    position = BitConverter.ToSingle(digitalValue, 0);
+                    current_w = position;
+
+                    Console.WriteLine("current_u: " + current_u.ToString());
+                    Console.WriteLine("current_V: " + current_v.ToString());
+                    Console.WriteLine("current_W: " + current_w.ToString());
+
+
+
+                    current_ready = 1;
+                    break;
+                case 0xF:
+                    current_v = position;
+                    current_v_ready = 1;
+                    break;
+                case 0x10:
+                    current_w = position;
+                    current_w_ready = 1;
+                    break;
+                default:
+                    this.Invoke(new EventHandler(ShowData));
+                    break;
+            }
+
+
 
 
         }
@@ -371,7 +429,7 @@ namespace FOAM_Ventil_Com
                 case 0xEF: // outlist
                     int receive_buffer_index = 0;
                     float value;
-                    for (int i = 0; i < 11; i++)
+                    for (int i = 0; i < nr_of_outlist_items; i++)
                     {
                         if (outlist_selected[i] == 1)
                         {
@@ -393,6 +451,21 @@ namespace FOAM_Ventil_Com
                                 if (row.Cells[0].Value.ToString().Equals(str_outlist_names[i]))
                                 {
                                     row.Cells[1].Value = Math.Round(value, 3);
+
+                                    if (str_outlist_names[i].Equals("current_u"))
+                                    {
+                                        current_u = Math.Round(value, 3);
+                                    }
+
+                                    if (str_outlist_names[i].Equals("current_v"))
+                                    {
+                                        current_v = Math.Round(value, 3);
+                                    }
+
+                                    if (str_outlist_names[i].Equals("current_w"))
+                                    {
+                                        current_w = Math.Round(value, 3);
+                                    }
                                 }
                             }
 
@@ -607,7 +680,8 @@ namespace FOAM_Ventil_Com
 
 
                 byte[] sendData = new byte[5];
-                sendData[4] = 0x3;
+                //sendData[4] = 0x3;
+                sendData[4] = 0xE;
                 sendData[3] = 0x0;
                 sendData[2] = 0x0;
                 sendData[1] = 0x0;
@@ -1184,149 +1258,11 @@ namespace FOAM_Ventil_Com
         private void btnSweep_Click(object sender, EventArgs e)
 
         {
+            visa_device = cmbVisaResource.SelectedItem.ToString();
+            System.Threading.Thread t = new System.Threading.Thread(new System.Threading.ThreadStart(this.Sweep));
+            t.Start();
 
-            // check if serial port is open, otherwise stop process
-            if (!serialPort1.IsOpen)
-            {
-                MessageBox.Show("Serial Port not open. ");
-                return;
-            }
-
-            // open resource
-            string visa_device = cmbVisaResource.SelectedItem.ToString();
-            Console.WriteLine(visa_device);
-
-            Ivi.Visa.Interop.FormattedIO488 myDmm = new Ivi.Visa.Interop.FormattedIO488(); //Open a new Formatted IO 488 session
-            myDmm.IO = (IMessage)rm.Open(visa_device, AccessMode.NO_LOCK, 2000, ""); //Open up a handle to the DMM with a 2 second timeout
-            //myDmm.IO.Timeout = 3000; //You can also set your timeout by doing this command, sets to 3 seconds
-
-            // preparation of device
-            myDmm.IO.Clear(); //Send a device clear first to stop any measurements in process
-            myDmm.WriteString("*RST", true); //Reset the device
-            myDmm.WriteString("*IDN?", true); //Get the IDN string
-            string IDN = myDmm.ReadString();
-            Console.WriteLine(IDN); //report the DMM's identity
-            myDmm.WriteString("CONF:VOLT:DC", true);
-            //DmmClass.CheckDMMError(myDmm); //Check if the DMM has any errors
-            myDmm.WriteString("READ?", true);
-            float dc_value = Convert.ToSingle(myDmm.ReadString());
-            CheckDMMError(myDmm);
-
-            // preparation of file which is saved
-            // generate file to write to
-            file_name = "Force_characteristics_Piston_" + DateTime.Now.ToFileTime() + ".txt";
-
-            // concat working director path with filename to get full path
-            string path_file = path_log_files_dir + "\\" + file_name;
-
-            // create text file to write to
-            sw_force = File.CreateText(file_name);
-
-            // enable Auto flush of Stream Writer
-            sw_force.AutoFlush = true;
-
-            float delta_phi;
-            float phi = 0;
-            float max_amp;
-            try
-            {
-                delta_phi = Convert.ToSingle(txtResolutionDeg.Text);
-                max_amp = Convert.ToSingle(txtMaxAmpSweep.Text);//Convert.ToSingle(txtSetPhi.Text);//Convert.ToSingle(txtMaxAmpSweep.Text);
-            }
-            catch (Exception error)
-            {
-                MessageBox.Show("No value specified for either max amp and/or resolution deg.");
-                // close resource
-                myDmm.IO.Close();
-
-                return;
-            }
             
-
-            v_set_max_amp(max_amp);
-
-            string line = "phi;voltage (force)";
-            sw_force.WriteLine(line);
-
-
-            float value = 0;
-
-            while (phi < 360)
-            {
-                // adjust phi to get no operating point
-
-                v_set_phi(phi);
-
-                // update progress bar
-                value = phi / 360 * 100;
-                //ThreadSafe.SetValue(this.progressBar2, (int)phi/360*100);
-                this.Invoke((MethodInvoker)delegate {
-                    progressBar2.Value = (int)(phi / 360 * 100);
-                });
-
-                // read dc value from dmm which corresponds to force
-                myDmm.WriteString("READ?", true);
-                dc_value = Convert.ToSingle(myDmm.ReadString());
-
-                Console.WriteLine(dc_value.ToString());
-
-                line = phi.ToString() + ";" + dc_value.ToString() ;
-                sw_force.WriteLine(line);
-
-
-                
-                phi += delta_phi;
-            }
-
-            phi = 0;
-            while (phi < 360)
-            {
-                // adjust phi to get no operating point
-
-                v_set_phi(phi);
-
-                // update progress bar
-                value = phi / 360 * 100;
-                //ThreadSafe.SetValue(this.progressBar2, (int)phi/360*100);
-                this.Invoke((MethodInvoker)delegate {
-                    progressBar2.Value = (int)(phi / 360 * 100);
-                });
-
-                // read dc value from dmm which corresponds to force
-                myDmm.WriteString("READ?", true);
-                dc_value = Convert.ToSingle(myDmm.ReadString());
-
-                Console.WriteLine(dc_value.ToString());
-
-                line = phi.ToString() + ";" + dc_value.ToString();
-                sw_force.WriteLine(line);
-
-
-
-                phi += delta_phi;
-            }
-
-
-
-            this.Invoke((MethodInvoker)delegate {
-                progressBar2.Value = 100;
-            });
-
-
-            // close file
-            // close stream writer
-            if (sw_force != null)
-            {
-                sw_force.Close();
-                sw_force = null;
-            }
-
-            // user message
-            txtLogMessages.AppendText("Force characteristics saved as " + file_name + ".\r\n");
-
-            // close resource
-            myDmm.IO.Close();
-
         }
 
         private void label31_Click(object sender, EventArgs e)
@@ -1429,6 +1365,166 @@ namespace FOAM_Ventil_Com
             {
                 MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void v_poll_current_values(byte control_byte)
+        {
+            try
+            {
+                byte[] sendData = new byte[5];
+                sendData[4] = control_byte;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void Sweep()
+        {
+            // check if serial port is open, otherwise stop process
+            if (!serialPort1.IsOpen)
+            {
+                MessageBox.Show("Serial Port not open. ");
+                return;
+            }
+
+            // open resource
+            
+            Console.WriteLine(visa_device);
+
+            Ivi.Visa.Interop.FormattedIO488 myDmm = new Ivi.Visa.Interop.FormattedIO488(); //Open a new Formatted IO 488 session
+            myDmm.IO = (IMessage)rm.Open(visa_device, AccessMode.NO_LOCK, 2000, ""); //Open up a handle to the DMM with a 2 second timeout
+            //myDmm.IO.Timeout = 3000; //You can also set your timeout by doing this command, sets to 3 seconds
+
+            // preparation of device
+            myDmm.IO.Clear(); //Send a device clear first to stop any measurements in process
+            myDmm.WriteString("*RST", true); //Reset the device
+            myDmm.WriteString("*IDN?", true); //Get the IDN string
+            string IDN = myDmm.ReadString();
+            Console.WriteLine(IDN); //report the DMM's identity
+            myDmm.WriteString("CONF:VOLT:DC", true);
+            //DmmClass.CheckDMMError(myDmm); //Check if the DMM has any errors
+            myDmm.WriteString("READ?", true);
+            float dc_value = Convert.ToSingle(myDmm.ReadString());
+            CheckDMMError(myDmm);
+
+            // preparation of file which is saved
+            // generate file to write to
+            file_name = "Force_characteristics_Piston_" + DateTime.Now.ToFileTime() + ".txt";
+
+            // concat working director path with filename to get full path
+            string path_file = path_log_files_dir + "\\" + file_name;
+
+            // create text file to write to
+            sw_force = File.CreateText(file_name);
+
+            // enable Auto flush of Stream Writer
+            sw_force.AutoFlush = true;
+
+            float delta_phi;
+            float phi = 0;
+            float max_amp;
+            try
+            {
+                delta_phi = Convert.ToSingle(txtResolutionDeg.Text);
+                max_amp = Convert.ToSingle(txtMaxAmpSweep.Text);//Convert.ToSingle(txtSetPhi.Text);//Convert.ToSingle(txtMaxAmpSweep.Text);
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show("No value specified for either max amp and/or resolution deg.");
+                // close resource
+                myDmm.IO.Close();
+
+                return;
+            }
+
+
+            v_set_max_amp(max_amp);
+
+            string line = "phi;voltage (force)";
+            sw_force.WriteLine(line);
+
+
+
+
+            float value = 0;
+
+            while (phi < 360)
+            {
+                // adjust phi to get no operating point
+
+                v_set_phi(phi);
+
+                // update progress bar
+                value = phi / 360 * 100;
+                //ThreadSafe.SetValue(this.progressBar2, (int)phi/360*100);
+                this.Invoke((MethodInvoker)delegate {
+                    progressBar2.Value = (int)(phi / 360 * 100);
+                });
+
+                // read dc value from dmm which corresponds to force
+                myDmm.WriteString("READ?", true);
+                dc_value = Convert.ToSingle(myDmm.ReadString());
+
+                Console.WriteLine(dc_value.ToString());
+
+                // poll current values
+
+                v_poll_current_values(0xE); // poll current u
+
+
+                System.Threading.Thread.Yield();
+
+
+
+                while (current_ready == 0) ;
+                current_ready = 1;
+
+
+
+                line = phi.ToString() + ";" + dc_value.ToString() + ";" + current_u.ToString() + ";" + current_v.ToString() + ";" + current_w.ToString();
+                sw_force.WriteLine(line);
+
+
+
+                phi += delta_phi;
+            }
+
+
+
+            this.Invoke((MethodInvoker)delegate {
+                progressBar2.Value = 100;
+            });
+
+
+            // close file
+            // close stream writer
+            if (sw_force != null)
+            {
+                sw_force.Close();
+                sw_force = null;
+            }
+
+
+
+            this.Invoke((MethodInvoker)delegate
+            {
+                // user message
+                txtLogMessages.AppendText("Force characteristics saved as " + file_name + ".\r\n");
+            });
+
+            // close resource
+            myDmm.IO.Close();
+
         }
     }
 }
