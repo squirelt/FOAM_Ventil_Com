@@ -40,6 +40,8 @@ namespace FOAM_Ventil_Com
         double MIN_STEP = -0.015;
         double MIN_STEPPER_SPEED = 0.5;
         double MAX_STEPPER_SPEED = 60;
+        double MIN_FORCE = -100;
+        double MAX_FORCE = 100;
         byte[] receiveBuffer;
         float position;
         float[] f_trajectory_buffer;
@@ -52,7 +54,7 @@ namespace FOAM_Ventil_Com
         string file_name;
         Stopwatch stopwatch;
         Ivi.Visa.Interop.ResourceManager rm;
-        public const int nr_of_outlist_items = 12;
+        public const int nr_of_outlist_items = 14;
         double current_u;
         double current_v;
         double current_w;
@@ -109,7 +111,9 @@ namespace FOAM_Ventil_Com
                 "current_u",   //8: current u 
                 "current_v",   //9: current v
                 "current_w",   //10: current w
-                "x_piston_rel",
+                "x_piston_rel", //11: relative position of piston
+                "force_meas",   // 12: measured force
+                "phi",          //13: phi 
             };
 
         float[] outlist_values = new float[nr_of_outlist_items];      // array that corresponds to values for selcted variables in outlist. 
@@ -124,6 +128,11 @@ namespace FOAM_Ventil_Com
             "strom v",
             "strom w",
             "x_stepper",
+            "force soll",
+            "force meas",
+            "max_amp",
+            "f_stell",
+            "control on/off",
         };
 
         string[] str_dac2_names = new[]
@@ -134,6 +143,11 @@ namespace FOAM_Ventil_Com
             "strom v",
             "strom w",
             "x_stepper",
+            "force soll",
+            "force meas",
+            "max_amp",
+            "f_stell",
+            "control on/off",
         };
 
         int logging_enable = 0;
@@ -334,11 +348,11 @@ namespace FOAM_Ventil_Com
                     break;
                 case 0xF:
                     current_v = position;
-                    current_v_ready = 1;
+                   
                     break;
                 case 0x10:
                     current_w = position;
-                    current_w_ready = 1;
+                   
                     break;
                 default:
                     this.Invoke(new EventHandler(ShowData));
@@ -496,6 +510,9 @@ namespace FOAM_Ventil_Com
                     break;
                 case 0xC:
                     txtActMaxAmp.Text = position.ToString();
+                    break;
+                case 0x11:
+                    txtForceSetAct.Text = position.ToString();
                     break;
                 case 0xFF:
                     int index = (int)receiveBuffer[0];
@@ -1258,9 +1275,19 @@ namespace FOAM_Ventil_Com
         private void btnSweep_Click(object sender, EventArgs e)
 
         {
+
             visa_device = cmbVisaResource.SelectedItem.ToString();
-            System.Threading.Thread t = new System.Threading.Thread(new System.Threading.ThreadStart(this.Sweep));
-            t.Start();
+            if (ckdSweepMaxAmp.Checked)
+            {
+                System.Threading.Thread t = new System.Threading.Thread(new System.Threading.ThreadStart(this.SweepMaxAmp));
+                t.Start();
+            }
+            else
+            {
+                System.Threading.Thread t = new System.Threading.Thread(new System.Threading.ThreadStart(this.Sweep));
+                t.Start();
+            }
+           
 
             
         }
@@ -1458,46 +1485,56 @@ namespace FOAM_Ventil_Com
 
             float value = 0;
 
-            while (phi < 360)
+            for (int i = 0; i < 1; i++)
             {
-                // adjust phi to get no operating point
+                phi = 0;
+                value = 0;
 
-                v_set_phi(phi);
+                while (phi < 360)
+                {
+                    // adjust phi to get no operating point
 
-                // update progress bar
-                value = phi / 360 * 100;
-                //ThreadSafe.SetValue(this.progressBar2, (int)phi/360*100);
-                this.Invoke((MethodInvoker)delegate {
-                    progressBar2.Value = (int)(phi / 360 * 100);
-                });
+                    v_set_phi(phi);
 
-                // read dc value from dmm which corresponds to force
-                myDmm.WriteString("READ?", true);
-                dc_value = Convert.ToSingle(myDmm.ReadString());
+                    // update progress bar
+                    value = phi / 360 * 100;
+                    //ThreadSafe.SetValue(this.progressBar2, (int)phi/360*100);
+                    this.Invoke((MethodInvoker)delegate {
+                        progressBar2.Value = (int)(phi / 360 * 100);
+                    });
 
-                Console.WriteLine(dc_value.ToString());
+                    // read dc value from dmm which corresponds to force
+                    myDmm.WriteString("READ?", true);
+                    dc_value = Convert.ToSingle(myDmm.ReadString());
 
-                // poll current values
+                    Console.WriteLine(dc_value.ToString());
 
-                v_poll_current_values(0xE); // poll current u
+                    // poll current values
 
-
-                System.Threading.Thread.Yield();
-
-
-
-                while (current_ready == 0) ;
-                current_ready = 1;
+                    v_poll_current_values(0xE); // poll current u
 
 
-
-                line = phi.ToString() + ";" + dc_value.ToString() + ";" + current_u.ToString() + ";" + current_v.ToString() + ";" + current_w.ToString();
-                sw_force.WriteLine(line);
+                    System.Threading.Thread.Yield();
 
 
 
-                phi += delta_phi;
+                    while (current_ready == 0) ;
+                    current_ready = 1;
+
+
+
+                    line = phi.ToString() + ";" + dc_value.ToString() + ";" + current_u.ToString() + ";" + current_v.ToString() + ";" + current_w.ToString();
+                    sw_force.WriteLine(line);
+
+
+
+                    phi += delta_phi;
+                }
+                
+
             }
+
+            
 
 
 
@@ -1522,9 +1559,328 @@ namespace FOAM_Ventil_Com
                 txtLogMessages.AppendText("Force characteristics saved as " + file_name + ".\r\n");
             });
 
+            // lower current again
+            v_set_max_amp(0.1f);
+
             // close resource
             myDmm.IO.Close();
 
+        }
+
+        private void btnSetStepperTargetPos_Click_1(object sender, EventArgs e)
+        {
+            try
+            {
+                float set_position = Convert.ToSingle(txtTargetStepperPosition.Text);
+
+
+                if ((set_position > MIN_POS) && (set_position < MAX_POS))
+                {
+
+
+                    byte[] valueInByte = BitConverter.GetBytes(set_position);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x7;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                else
+                {
+                    MessageBox.Show("The selected value doesn't match the range", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSetVelocityStepper_Click_1(object sender, EventArgs e)
+        {
+            try
+            {
+
+                float set_position = Convert.ToSingle(txtStepperVelocity.Text);
+
+                if ((set_position > MIN_STEPPER_SPEED) && (set_position < MAX_STEPPER_SPEED))
+                {
+
+
+                    byte[] valueInByte = BitConverter.GetBytes(set_position);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x8;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                else
+                {
+                    MessageBox.Show("The selected value doesn't match the range", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnStartStepperManual_Click_1(object sender, EventArgs e)
+        {
+            try
+            {
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x9;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnForceSet_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+                float set_force = Convert.ToSingle(txtForceSet.Text);
+
+                if ((set_force > MIN_FORCE) && (set_force < MAX_FORCE))
+                {
+
+
+                    byte[] valueInByte = BitConverter.GetBytes(set_force);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x11;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                else
+                {
+                    MessageBox.Show("The selected value doesn't match the range", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void txtForceSet_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void SweepMaxAmp()
+        {
+            // check if serial port is open, otherwise stop process
+            if (!serialPort1.IsOpen)
+            {
+                MessageBox.Show("Serial Port not open. ");
+                return;
+            }
+
+            // open resource
+
+            Console.WriteLine(visa_device);
+
+            Ivi.Visa.Interop.FormattedIO488 myDmm = new Ivi.Visa.Interop.FormattedIO488(); //Open a new Formatted IO 488 session
+            myDmm.IO = (IMessage)rm.Open(visa_device, AccessMode.NO_LOCK, 2000, ""); //Open up a handle to the DMM with a 2 second timeout
+            //myDmm.IO.Timeout = 3000; //You can also set your timeout by doing this command, sets to 3 seconds
+
+            // preparation of device
+            myDmm.IO.Clear(); //Send a device clear first to stop any measurements in process
+            myDmm.WriteString("*RST", true); //Reset the device
+            myDmm.WriteString("*IDN?", true); //Get the IDN string
+            string IDN = myDmm.ReadString();
+            Console.WriteLine(IDN); //report the DMM's identity
+            myDmm.WriteString("CONF:VOLT:DC", true);
+            //DmmClass.CheckDMMError(myDmm); //Check if the DMM has any errors
+            myDmm.WriteString("READ?", true);
+            float dc_value = Convert.ToSingle(myDmm.ReadString());
+            CheckDMMError(myDmm);
+
+            // preparation of file which is saved
+            // generate file to write to
+            file_name = "Force_characteristics_Piston_" + DateTime.Now.ToFileTime() + ".txt";
+
+            // concat working director path with filename to get full path
+            string path_file = path_log_files_dir + "\\" + file_name;
+
+            // create text file to write to
+            sw_force = File.CreateText(file_name);
+
+            // enable Auto flush of Stream Writer
+            sw_force.AutoFlush = true;
+
+            float phi = 0;
+            float max_amp;
+            try
+            {
+                phi = Convert.ToSingle(txtResolutionDeg.Text);
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show("No value specified for either max amp and/or resolution deg.");
+                // close resource
+                myDmm.IO.Close();
+
+                return;
+            }
+
+
+            //v_set_max_amp(max_amp);
+
+            string line = "max_amp;voltage (force);current_u;current_v;current_w";
+            sw_force.WriteLine(line);
+
+
+
+
+            float value = 0;
+            max_amp = 0.1f;
+            for (int i = 0; i < 1; i++)
+            {
+                phi = 0;
+                value = 0;
+
+                while (max_amp<1)
+                {
+                    // adjust phi to get no operating point
+
+                    v_set_max_amp(max_amp);
+
+                    // update progress bar
+                    value = max_amp/ 1 * 100;
+                    //ThreadSafe.SetValue(this.progressBar2, (int)phi/360*100);
+                    this.Invoke((MethodInvoker)delegate {
+                        progressBar2.Value = (int)(value);
+                    });
+
+                    // read dc value from dmm which corresponds to force
+                    myDmm.WriteString("READ?", true);
+                    dc_value = Convert.ToSingle(myDmm.ReadString());
+
+                    Console.WriteLine(dc_value.ToString());
+
+                    // poll current values
+
+                    v_poll_current_values(0xE); // poll current u
+
+
+                    System.Threading.Thread.Yield();
+
+
+
+                    while (current_ready == 0) ;
+                    current_ready = 1;
+
+
+
+                    line = max_amp.ToString() + ";" + dc_value.ToString() + ";" + current_u.ToString() + ";" + current_v.ToString() + ";" + current_w.ToString();
+                    sw_force.WriteLine(line);
+
+
+
+                    max_amp += 0.1f;
+                }
+
+
+            }
+
+
+
+
+
+            this.Invoke((MethodInvoker)delegate {
+                progressBar2.Value = 100;
+            });
+
+
+            // close file
+            // close stream writer
+            if (sw_force != null)
+            {
+                sw_force.Close();
+                sw_force = null;
+            }
+
+
+
+            this.Invoke((MethodInvoker)delegate
+            {
+                // user message
+                txtLogMessages.AppendText("Force characteristics saved as " + file_name + ".\r\n");
+            });
+
+            // lower current again
+            v_set_max_amp(0.1f);
+
+            // close resource
+            myDmm.IO.Close();
+        }
+
+        private void btnStartForceControl_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x2;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x13;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }
