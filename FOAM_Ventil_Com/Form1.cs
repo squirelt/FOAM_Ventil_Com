@@ -42,6 +42,8 @@ namespace FOAM_Ventil_Com
         double MAX_STEPPER_SPEED = 60;
         double MIN_FORCE = -100;
         double MAX_FORCE = 100;
+        double MIN_POS_REL = -1;
+        double MAX_POS_REL = 1;
         byte[] receiveBuffer;
         float position;
         float[] f_trajectory_buffer;
@@ -60,6 +62,7 @@ namespace FOAM_Ventil_Com
         double current_w;
         int current_ready;
         string visa_device;
+        int control_active;
 
 
 
@@ -133,6 +136,7 @@ namespace FOAM_Ventil_Com
             "max_amp",
             "f_stell",
             "control on/off",
+            "x_rel_piston",
         };
 
         string[] str_dac2_names = new[]
@@ -148,6 +152,7 @@ namespace FOAM_Ventil_Com
             "max_amp",
             "f_stell",
             "control on/off",
+            "x_rel_piston",
         };
 
         int logging_enable = 0;
@@ -386,6 +391,7 @@ namespace FOAM_Ventil_Com
                     txtActStepValue.Text = position.ToString();
                     break;
                 case 2:
+                    control_active = 1;
                     txtLogMessages.AppendText("Control started.\r\n");
                     break;
                 case 3:
@@ -513,6 +519,20 @@ namespace FOAM_Ventil_Com
                     break;
                 case 0x11:
                     txtForceSetAct.Text = position.ToString();
+                    txtSetRelPosAct.Text = position.ToString();
+                    break;
+                case 0x13:
+                    control_active = 0;
+                    txtLogMessages.AppendText("Control stopped\r\n");
+                    break;
+                case 0x14:
+                    txtKpAct.Text = position.ToString();
+                    break;
+                case 0x15:
+                    txtKiAct.Text = position.ToString();
+                    break;
+                case 0x16:
+                    txtKdAct.Text = position.ToString();
                     break;
                 case 0xFF:
                     int index = (int)receiveBuffer[0];
@@ -1881,6 +1901,199 @@ namespace FOAM_Ventil_Com
             {
                 MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void btnSetRelPosition_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+                float set_pos_rel = Convert.ToSingle(textBox4.Text);
+
+                if ((set_pos_rel > MIN_POS_REL) && (set_pos_rel < MAX_POS_REL))
+                {
+
+
+                    byte[] valueInByte = BitConverter.GetBytes(set_pos_rel);
+                    byte[] sendData = new byte[5];
+                    sendData[4] = 0x11;
+                    sendData[3] = valueInByte[3];
+                    sendData[2] = valueInByte[2];
+                    sendData[1] = valueInByte[1];
+                    sendData[0] = valueInByte[0];
+
+
+                    serialPort1.Write(sendData, 0, sendData.Length);
+                }
+                else
+                {
+                    MessageBox.Show("The selected value doesn't match the range", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void textBox4_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnStartPosControl_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x2;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnStopPosControl_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x13;
+                sendData[3] = 0x0;
+                sendData[2] = 0x0;
+                sendData[1] = 0x0;
+                sendData[0] = 0x0;
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void textBox5_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox3_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label50_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnSetKp_Click(object sender, EventArgs e)
+        {
+            if (control_active == 1)
+            {
+                MessageBox.Show("Control active, Stop Control First. ", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+
+                float kp= Convert.ToSingle(txtSetKp.Text);
+
+
+
+
+                byte[] valueInByte = BitConverter.GetBytes(kp);
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x14;
+                sendData[3] = valueInByte[3];
+                sendData[2] = valueInByte[2];
+                sendData[1] = valueInByte[1];
+                sendData[0] = valueInByte[0];
+
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSetKi_Click(object sender, EventArgs e)
+        {
+            if (control_active == 1)
+            {
+                MessageBox.Show("Control active, Stop Control First. ", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+
+                float ki = Convert.ToSingle(txtSetKi.Text);
+
+                byte[] valueInByte = BitConverter.GetBytes(ki);
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x15;
+                sendData[3] = valueInByte[3];
+                sendData[2] = valueInByte[2];
+                sendData[1] = valueInByte[1];
+                sendData[0] = valueInByte[0];
+
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSetKd_Click(object sender, EventArgs e)
+        {
+            if (control_active == 1)
+            {
+                MessageBox.Show("Control active, Stop Control First. ", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+
+                float kd = Convert.ToSingle(txtSetKd.Text);
+
+                byte[] valueInByte = BitConverter.GetBytes(kd);
+                byte[] sendData = new byte[5];
+                sendData[4] = 0x16;
+                sendData[3] = valueInByte[3];
+                sendData[2] = valueInByte[2];
+                sendData[1] = valueInByte[1];
+                sendData[0] = valueInByte[0];
+
+
+                serialPort1.Write(sendData, 0, sendData.Length);
+
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+
         }
     }
 }
